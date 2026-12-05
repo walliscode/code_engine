@@ -9,24 +9,52 @@ A YAML file describing one small unit of work: a namespace, the files it produce
 _Avoid_: Schema, contract, design doc
 
 **Feature**:
-The unit a spec covers, usually one per branch. Names the spec file and the CMake target.
+The unit a spec covers, usually one per branch or commit. Names the spec file and the CMake target.
 _Avoid_: Module, package
 
 **Skeleton**:
 A generated header or source file containing declarations, Doxygen blocks, and empty body regions ready to fill.
 _Avoid_: Stub, scaffold, template output
 
+**Declaration**:
+A class, member, or free function signature in a skeleton. The spec is its only source of truth.
+_Avoid_: Signature (when referring to the whole entry)
+
 **Fence**:
-A paired `BEGIN` / `END` comment marker around a body region a human or AI fills in. Regeneration preserves the contents of fences.
+A paired `BEGIN` / `END` comment marker around a body region a human or AI fills in. Regeneration preserves the contents of fences, except when a signature change removes the body.
 _Avoid_: Marker region, protected block
 
-**Hand edit**:
-Any change to a generated file outside its fences. Regeneration refuses to run over a file containing hand edits.
-_Avoid_: Manual change, drift
+**Overwrite**:
+Regeneration replacing a declaration in a skeleton with the spec's version. Declarations are never preserved from a hand edit.
+_Avoid_: Sync, update
+
+**Removal**:
+Deleting a declaration or file that the spec no longer declares.
+_Avoid_: Cleanup, prune
+
+**Change preview**:
+The list of overwrites and removals a normal-mode run would make, shown before any write.
+_Avoid_: Dry run, diff
+
+**Force mode**:
+A generation mode that applies every change in the preview without asking.
+_Avoid_: Yes mode, non-interactive
+
+**Signature-change mode**:
+A dedicated mode that deletes the fenced body of any declaration whose signature changed, without asking.
+_Avoid_: Body reset
+
+**Reverse generation**:
+A command that fills a spec entry's members from an existing header, so a person can edit the result instead of writing it from scratch. The output is a normal spec change, reviewed like any other.
+_Avoid_: Import, reverse engineering
 
 **Spec hash**:
 A digest of the spec, recorded in each generated file's header so stale output can be detected.
 _Avoid_: Checksum, fingerprint
+
+**Staleness check**:
+A read-only command that regenerates skeletons in memory and fails if they differ from files on disk.
+_Avoid_: Lint, verify
 
 **Engine**:
 The `code_engine` program: it validates a spec, renders templates, and writes skeletons and CMake files.
