@@ -1,0 +1,3 @@
+# The spec owns declarations; regeneration overwrites them
+
+Each spec is small and reviewed per feature or commit, so the spec is the source of truth for declarations. Regeneration overwrites changed declarations and removes ones the spec no longer declares, rather than refusing because of hand edits. Normal mode previews every change and asks for confirmation per item; a force mode applies all changes without asking. Signature changes delete the affected fenced body only in the dedicated mode, otherwise they prompt. Hand-editing declarations is not supported; the spec is the place to change them.
