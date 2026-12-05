@@ -45,7 +45,7 @@ A dedicated mode that deletes the fenced body of any declaration whose signature
 _Avoid_: Body reset
 
 **Reverse generation**:
-A command that fills a spec entry's members from an existing header, so a person can edit the result instead of writing it from scratch. The output is a normal spec change, reviewed like any other.
+A command that fills a spec entry's members from an existing header. A class opts in with a `fill_from` field naming the header. Fill adds members found in the header that the spec lacks and leaves existing entries untouched. Declarations the parser can't handle are skipped with a warning. The output is a normal spec change, reviewed like any other.
 _Avoid_: Import, reverse engineering
 
 **Spec hash**:
