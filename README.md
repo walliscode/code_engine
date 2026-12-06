@@ -56,7 +56,7 @@ Generate the skeletons:
 .venv/bin/python -m code_engine generate docs/specs/sensor_reader.yaml --out src/sensors
 ```
 
-It lists each file it would write, and asks before each overwrite. Type `y` to write a file.
+It lists each file it would write, and asks before each create or overwrite. Type `y` to write a file.
 
 This writes `src/sensors/sensor_reader.hpp` and `src/sensors/sensor_reader.cpp`. Run `.venv/bin/python -m code_engine --help` for the full command reference, or see the man page in `docs/man/`.
 
