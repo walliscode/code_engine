@@ -6,7 +6,10 @@ import yaml
 CONFIG_FILE = "code_engine.yaml"
 
 
-class ConfigError(Exception):
+from code_engine.errors import SettingsError
+
+
+class ConfigError(SettingsError):
     pass
 
 
@@ -14,6 +17,7 @@ class ConfigError(Exception):
 class ProjectConfig:
     doc_style: str | None = None
     template_overrides: dict[str, Path] = field(default_factory=dict)
+    banner: dict = field(default_factory=dict)
 
 
 def find_repo_root(start: Path) -> Path:
@@ -39,4 +43,7 @@ def load_project_config(root: Path) -> ProjectConfig:
         if not target.is_file():
             raise ConfigError(f"template override for {name} not found: {rel}")
         overrides[name] = target
-    return ProjectConfig(doc_style=data.get("doc_style"), template_overrides=overrides)
+    banner = data.get("banner") or {}
+    if not isinstance(banner, dict):
+        raise ConfigError(f"{CONFIG_FILE} banner must be a mapping")
+    return ProjectConfig(doc_style=data.get("doc_style"), template_overrides=overrides, banner=banner)

@@ -1,3 +1,6 @@
+/**
+ * @file sensor_reader.hpp
+ */
 #pragma once
 
 namespace engine::sensors {

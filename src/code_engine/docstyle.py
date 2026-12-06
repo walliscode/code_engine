@@ -1,3 +1,5 @@
+from code_engine.errors import SettingsError
+
 DEFAULT_STYLE = "javadoc"
 
 STYLES: dict[str, dict[str, str | None]] = {
@@ -8,7 +10,7 @@ STYLES: dict[str, dict[str, str | None]] = {
 }
 
 
-class DocStyleError(Exception):
+class DocStyleError(SettingsError):
     pass
 
 
