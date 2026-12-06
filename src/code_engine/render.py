@@ -12,6 +12,7 @@ from code_engine.config import ProjectConfig
 from code_engine.errors import SettingsError
 from code_engine.validate import DEFAULT_STANDARD
 from code_engine.validate import banner_errors
+from code_engine.bodies import body_key, is_empty
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
@@ -58,32 +59,63 @@ def _member_doc_lines(member: dict) -> list[str]:
     return lines
 
 
-def _member_view(member: dict, style: str, indent: str = "    ") -> dict:
+EMPTY_BODY = "\n"
+
+
+def _member_view(
+    member: dict,
+    style: str,
+    indent: str,
+    class_name: str | None,
+    bodies: dict[str, str],
+    used: set[str],
+) -> dict:
     params = ", ".join(f"{p['type']} {p['name']}" for p in member.get("params", []))
     doc = comment(style, _member_doc_lines(member), indent=indent)
-    return {"name": member["name"], "returns": member["returns"], "params": params, "doc": doc}
+    key = body_key(class_name, member["name"], [p["type"] for p in member.get("params", [])])
+    used.add(key)
+    body = bodies.get(key, EMPTY_BODY)
+    return {"name": member["name"], "returns": member["returns"], "params": params, "doc": doc, "body": "{" + body + "}"}
 
 
-def _class_view(cls: dict, style: str) -> dict:
+def _class_view(cls: dict, style: str, bodies: dict[str, str], used: set[str]) -> dict:
     doc = comment(style, [f"@brief {cls['doc']}"] if cls.get("doc") else [], indent="")
     return {
         "name": cls["name"],
         "doc": doc,
-        "members": [_member_view(m, style) for m in cls.get("members", [])],
+        "members": [_member_view(m, style, "    ", cls["name"], bodies, used) for m in cls.get("members", [])],
     }
 
 
-def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
-    """Render every file in the spec, returning a mapping from output file name to content.
+def render_feature(
+    spec: dict,
+    config: ProjectConfig,
+    existing_bodies: dict[str, dict[str, str]] | None = None,
+) -> tuple[dict[str, str], list[str]]:
+    """Render every file in the spec.
+
+    Returns the output content by file name, and the problems that stop the run. `existing_bodies`
+    maps each output `.cpp` name to the bodies already in it, so their code is kept. A body with code
+    that no declaration in the spec claims is an orphan, reported rather than discarded.
 
     Expects a spec that has already passed validate_spec.
     """
+    existing_bodies = existing_bodies or {}
     style = resolve_style(spec.get("doc_style"), config.doc_style)
     banner = _banner(spec, config)
     outputs = {}
+    problems: list[str] = []
     for file in spec["files"]:
-        classes = [_class_view(cls, style) for cls in file.get("classes", [])]
-        functions = [_member_view(fn, style, indent="") for fn in file.get("functions", [])]
+        cpp_name = f"{file['name']}.cpp"
+        bodies = existing_bodies.get(cpp_name, {})
+        used: set[str] = set()
+        classes = [_class_view(cls, style, bodies, used) for cls in file.get("classes", [])]
+        functions = [_member_view(fn, style, "", None, bodies, used) for fn in file.get("functions", [])]
+        problems += [
+            f"{cpp_name}: body for {key} has no matching declaration in the spec; move or remove it, then regenerate"
+            for key, body in bodies.items()
+            if key not in used and not is_empty(body)
+        ]
         for ext, template in (("hpp", "header.hpp.j2"), ("cpp", "source.cpp.j2")):
             name = f"{file['name']}.{ext}"
             context = {
@@ -95,4 +127,4 @@ def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
                 "standard": spec.get("standard") or DEFAULT_STANDARD,
             }
             outputs[name] = _template(template, config.template_overrides).render(context)
-    return outputs
+    return outputs, problems

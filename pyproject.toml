@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "code_engine"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["pyyaml", "jinja2"]
+dependencies = ["pyyaml", "jinja2", "libclang"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
@@ -16,3 +16,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 code_engine = ["templates/*.j2"]
+
+[[tool.mypy.overrides]]
+module = ["clang.*"]
+ignore_missing_imports = true
