@@ -34,7 +34,7 @@ When an output change is intentional, regenerate the golden files and review the
 
 ```
 .venv/bin/python -m code_engine generate tests/fixtures/sensor_reader/spec.yaml
-cp out/sensor_reader/* tests/fixtures/sensor_reader/expected/
+cp out/sensor_reader/* tests/fixtures/sensor_reader/expected/   # output path is <parent>/<name>/ from each fixture's library block
 .venv/bin/python -m code_engine generate tests/fixtures/documented/spec.yaml
 cp out/sensor_reader/* tests/fixtures/documented/expected/
 rm -rf out

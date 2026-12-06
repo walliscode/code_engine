@@ -1,4 +1,5 @@
 import copy
+import filecmp
 import subprocess
 import sys
 from pathlib import Path
@@ -104,3 +105,27 @@ def test_refused_spec_writes_nothing(tmp_path):
     generate(tmp_path, with_change(lambda s: s["library"].update(parent="../outside")))
 
     assert not (tmp_path / "src").exists()
+
+
+def test_nested_file_matches_golden_output(tmp_path):
+    spec = Path(__file__).parent / "fixtures" / "nested" / "spec.yaml"
+    result = subprocess.run(
+        [sys.executable, "-m", "code_engine", "generate", str(spec)],
+        input="y\n" * 10,
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+    )
+
+    assert result.returncode == 0, result.stderr
+    expected = Path(__file__).parent / "fixtures" / "nested" / "expected" / "include" / "sensors"
+    for ext in ("hpp", "cpp"):
+        name = f"sensor_reader.{ext}"
+        assert filecmp.cmp(tmp_path / "out" / "sensors" / "include" / "sensors" / name, expected / name, shallow=False), name
+
+
+def test_missing_library_name_reports_its_location(tmp_path):
+    result = generate(tmp_path, with_change(lambda s: s["library"].pop("name")))
+
+    assert result.returncode == 1
+    assert "library.name: required field is missing" in result.stderr
