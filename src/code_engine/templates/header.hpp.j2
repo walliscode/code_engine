@@ -1,0 +1,14 @@
+#pragma once
+
+namespace {{ namespace }} {
+
+{% for cls in classes %}
+class {{ cls.name }} {
+public:
+{% for m in cls.members %}
+    {{ m.returns }} {{ m.name }}({{ m.params }});
+{% endfor %}
+};
+
+{% endfor %}
+}  // namespace {{ namespace }}
