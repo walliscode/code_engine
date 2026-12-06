@@ -4,6 +4,7 @@ from pathlib import Path
 import yaml
 
 from code_engine.docstyle import STYLES, unknown_style_message
+from code_engine.spec import load_spec
 from code_engine.validate import banner_errors
 
 CONFIG_FILE = "code_engine.yaml"
@@ -29,8 +30,8 @@ def load_project_config(root: Path) -> tuple[ProjectConfig, list[str]]:
     if not path.exists():
         return ProjectConfig(), []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
-    except yaml.YAMLError as error:
+        data = load_spec(path.read_bytes()) or {}
+    except (yaml.YAMLError, UnicodeDecodeError) as error:
         return ProjectConfig(), [f"{CONFIG_FILE}: not valid YAML: {error}"]
     if not isinstance(data, dict):
         return ProjectConfig(), [f"{CONFIG_FILE}: expected a mapping"]

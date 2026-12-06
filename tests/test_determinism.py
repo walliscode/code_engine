@@ -34,3 +34,23 @@ def test_output_is_written_as_utf8(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert "Caf\u00e9 reader.".encode("utf-8") in (out / "sensor_reader.hpp").read_bytes()
+
+
+def test_non_utf8_spec_fails_with_its_path(tmp_path):
+    spec = tmp_path / "spec.yaml"
+    spec.write_bytes(FIXTURE.read_bytes().replace(b"sensor_reader", b"sensor_r\xe9ader", 1))
+
+    result = run_generate(tmp_path, spec, tmp_path / "out")
+
+    assert result.returncode == 1
+    assert "spec.yaml" in result.stderr and "not valid YAML" in result.stderr
+
+
+def test_non_utf8_project_config_fails_with_its_path(tmp_path):
+    (tmp_path / "code_engine.yaml").write_bytes(b"doc_style: javadoc\n# caf\xe9\n")
+
+    result = run_generate(tmp_path, FIXTURE, tmp_path / "out")
+
+    assert result.returncode == 1
+    assert "code_engine.yaml" in result.stderr
+    assert "Traceback" not in result.stderr

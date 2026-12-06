@@ -14,6 +14,10 @@ The engine finds `code_engine.yaml` by walking up from the current directory to 
 
 Running the same spec produces byte-identical files, written as UTF-8.
 
+## Encoding
+
+Spec and config files must be UTF-8. The engine reads the file's raw bytes and decodes them as UTF-8 itself, rather than using your system's default encoding, so the same file produces the same output on every machine. A file that isn't valid UTF-8 fails with its path and exit code 1. Generated files are always written as UTF-8.
+
 ## Spec fields
 
 ```yaml
