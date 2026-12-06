@@ -9,10 +9,12 @@ from typing import Any
 
 from code_engine.docstyle import STYLES, unknown_style_message
 
-SPEC_FIELDS = {"feature", "namespace", "doc_style", "banner", "files"}
+STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
+
+SPEC_FIELDS = {"feature", "namespace", "doc_style", "banner", "standard", "files"}
 SPEC_REQUIRED = {"feature", "namespace", "files"}
 BANNER_FIELDS = {"enabled", "char", "width"}
-FILE_FIELDS = {"name", "doc", "classes"}
+FILE_FIELDS = {"name", "doc", "classes", "functions"}
 FILE_REQUIRED = {"name"}
 CLASS_FIELDS = {"name", "doc", "members"}
 CLASS_REQUIRED = {"name"}
@@ -32,12 +34,15 @@ def validate_spec(spec: Any) -> list[str]:
         errors.append(unknown_style_message("doc_style", spec["doc_style"]))
     if "banner" in spec:
         errors += banner_errors(spec["banner"], "banner")
+    if spec.get("standard") is not None and spec["standard"] not in STANDARDS:
+        errors.append(f"standard: unknown C++ standard {spec['standard']!r}; valid standards: {', '.join(STANDARDS)}")
     files = spec.get("files")
     if "files" in spec and not isinstance(files, list):
         errors.append("files: expected a list")
         return errors
     seen_files: dict[str, str] = {}
     seen_classes: dict[str, str] = {}
+    seen_functions: dict[str, str] = {}
     for i, file in enumerate(files or []):
         path = f"files[{i}]"
         if not _mapping(file, path, errors):
@@ -50,6 +55,12 @@ def validate_spec(spec: Any) -> list[str]:
             continue
         for j, cls in enumerate(classes or []):
             _class(cls, f"{path}.classes[{j}]", seen_classes, errors)
+        functions = file.get("functions")
+        if "functions" in file and not isinstance(functions, list):
+            errors.append(f"{path}.functions: expected a list")
+            continue
+        for k, fn in enumerate(functions or []):
+            _member(fn, f"{path}.functions[{k}]", {}, errors, kind="function name", seen_names=seen_functions)
     return errors
 
 
@@ -67,11 +78,18 @@ def _class(cls: Any, path: str, seen_classes: dict[str, str], errors: list[str])
         _member(member, f"{path}.members[{k}]", seen_members, errors)
 
 
-def _member(member: Any, path: str, seen_members: dict[str, str], errors: list[str]) -> None:
+def _member(
+    member: Any,
+    path: str,
+    seen_members: dict[str, str],
+    errors: list[str],
+    kind: str = "member name",
+    seen_names: dict[str, str] | None = None,
+) -> None:
     if not _mapping(member, path, errors):
         return
     _fields(member, path, MEMBER_FIELDS, MEMBER_REQUIRED, errors)
-    _unique(member.get("name"), path, seen_members, "member name", errors)
+    _unique(member.get("name"), path, seen_names if seen_names is not None else seen_members, kind, errors)
     params = member.get("params")
     if "params" in member and not isinstance(params, list):
         errors.append(f"{path}.params: expected a list")

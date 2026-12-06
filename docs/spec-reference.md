@@ -50,6 +50,7 @@ Notes:
 - Only `name` is required for files and classes, and `name` and `returns` for members. `classes` and `members` may be left out.
 - Class names must be unique across the whole spec, not just within one file.
 - Member names must be unique within a class, so C++ overloads (two members with the same name) are not yet supported.
+- Free function names must be unique across the whole spec, for the same reason.
 
 ### What each field produces
 
@@ -58,6 +59,9 @@ Notes:
 | `files[].name` | `<name>.hpp` and `<name>.cpp` |
 | `files[].doc` | `@brief` in the file block |
 | `classes[].doc` | `@brief` above the class |
+| `functions[]` | a free function: declared in the header, defined in the source, inside the namespace |
+| `functions[].doc`, `return_doc`, `params[].doc` | the same Doxygen tags as members |
+| `standard` | validated against `c++11`, `c++14`, `c++17`, `c++20`, `c++23`; default `c++17` |
 | `members[].doc` | `@brief` above the member |
 | `members[].return_doc` | `@return` above the member |
 | `params[].doc` | `@param <name>` above the member |
@@ -67,8 +71,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 
 ### Not built yet
 
-- `standard` (C++ version per spec, default C++17): ticket #7.
-- Free functions: ticket #7.
+- The effect of `standard` on the CMake target: ticket #10. The field is validated now, and defaults to `c++17`.
 - Fenced body regions: ticket #9.
 - `fill_from`, which fills a class from an existing header: ticket #16.
 

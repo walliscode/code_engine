@@ -8,12 +8,13 @@ Built so far:
 
 - `generate`: writes a header and source per file in the spec
 - Strict spec validation, with every error reported with its location
+- Namespaces, free functions, and the C++ `standard` field
 - Doxygen comments in four styles, set per spec or per project
 - File header block with an optional banner
 - Project config (`code_engine.yaml`) with template overrides
 - Byte-identical output across runs, written as UTF-8
 
-Planned, tracked as issues: namespaces, free functions, and `standard` (#7); fenced body regions (#9); CMake targets (#10); the change preview and confirmation flow (#11–#14); `check` (#15); `fill` from existing headers (#16); references to existing code (#17); C++ overloads (#27).
+Planned, tracked as issues: the CMake effect of `standard` (#10); fenced body regions (#9); the change preview and confirmation flow (#11–#14); `check` (#15); `fill` from existing headers (#16); references to existing code (#17); C++ overloads (#27).
 
 The build is driven by issue #3, the feature spec.
 

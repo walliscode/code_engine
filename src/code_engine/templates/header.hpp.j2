@@ -11,4 +11,8 @@ public:
 };
 
 {% endfor %}
+{% for fn in functions %}
+{{ fn.doc }}{{ fn.returns }} {{ fn.name }}({{ fn.params }});
+
+{% endfor %}
 }  // namespace {{ namespace }}

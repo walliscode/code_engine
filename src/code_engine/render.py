@@ -57,9 +57,9 @@ def _member_doc_lines(member: dict) -> list[str]:
     return lines
 
 
-def _member_view(member: dict, style: str) -> dict:
+def _member_view(member: dict, style: str, indent: str = "    ") -> dict:
     params = ", ".join(f"{p['type']} {p['name']}" for p in member.get("params", []))
-    doc = comment(style, _member_doc_lines(member), indent="    ")
+    doc = comment(style, _member_doc_lines(member), indent=indent)
     return {"name": member["name"], "returns": member["returns"], "params": params, "doc": doc}
 
 
@@ -82,6 +82,7 @@ def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
     outputs = {}
     for file in spec["files"]:
         classes = [_class_view(cls, style) for cls in file.get("classes", [])]
+        functions = [_member_view(fn, style, indent="") for fn in file.get("functions", [])]
         for ext, template in (("hpp", "header.hpp.j2"), ("cpp", "source.cpp.j2")):
             name = f"{file['name']}.{ext}"
             context = {
@@ -89,6 +90,7 @@ def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
                 "file": file["name"],
                 "file_header": _file_header(name, file.get("doc"), style, banner),
                 "classes": classes,
+                "functions": functions,
             }
             outputs[name] = _template(template, config.template_overrides).render(context)
     return outputs
