@@ -1,3 +1,9 @@
+"""Project configuration from `code_engine.yaml` at the repo root.
+
+All keys are optional. Problems are returned as messages rather than raised,
+so they can be reported together with spec errors.
+"""
+
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,6 +25,7 @@ class ProjectConfig:
 
 
 def find_repo_root(start: Path) -> Path:
+    """Return the nearest directory at or above `start` that contains `.git`, or `start` if none does."""
     for candidate in [start, *start.parents]:
         if (candidate / ".git").exists():
             return candidate
@@ -26,6 +33,11 @@ def find_repo_root(start: Path) -> Path:
 
 
 def load_project_config(root: Path) -> tuple[ProjectConfig, list[str]]:
+    """Load `code_engine.yaml` from `root`.
+
+    Returns the config and a list of error messages. A missing file gives
+    defaults and no errors. Template override paths are resolved against `root`.
+    """
     path = root / CONFIG_FILE
     if not path.exists():
         return ProjectConfig(), []

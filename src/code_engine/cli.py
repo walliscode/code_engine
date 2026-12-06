@@ -1,3 +1,9 @@
+"""Command-line entry point: `code_engine generate <spec> --out <dir>`.
+
+Flow: load project config and spec, validate, render in memory, then write.
+Nothing is written unless every check passes.
+"""
+
 import argparse
 import sys
 from pathlib import Path
@@ -12,17 +18,37 @@ from code_engine.validate import validate_spec
 
 
 def _report(messages: list[str]) -> int:
+    """Print every message to stderr and return exit code 1."""
     for message in messages:
         print(f"code_engine: {message}", file=sys.stderr)
     return 1
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="code_engine")
-    commands = parser.add_subparsers(dest="command", required=True)
-    generate = commands.add_parser("generate", help="generate skeletons from a spec")
-    generate.add_argument("spec", type=Path)
-    generate.add_argument("--out", type=Path, required=True)
+    """Run the CLI with the given arguments (without the program name) and return the exit code."""
+    parser = argparse.ArgumentParser(
+        prog="code_engine",
+        description="Generate C++ header and source skeletons from a YAML spec.",
+        epilog=(
+            "Examples:\n"
+            "  code_engine generate docs/specs/sensor_reader.yaml --out src/sensors\n\n"
+            "Project settings are read from code_engine.yaml at the repo root.\n"
+            "See docs/spec-reference.md for the spec format."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    generate = commands.add_parser(
+        "generate",
+        help="generate skeletons from a spec",
+        description=(
+            "Validate a spec and write its header and source skeletons into --out. "
+            "Errors are printed with their location and nothing is written."
+        ),
+        epilog="Project defaults come from code_engine.yaml at the repo root; the spec's own settings override them.",
+    )
+    generate.add_argument("spec", type=Path, help="path to the spec file, e.g. docs/specs/feature.yaml")
+    generate.add_argument("--out", type=Path, required=True, help="directory to write the generated files into")
     args = parser.parse_args(argv)
 
     config, errors = load_project_config(find_repo_root(Path.cwd()))

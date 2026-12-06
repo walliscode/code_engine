@@ -1,3 +1,10 @@
+"""Schema checks for a parsed spec.
+
+Every check collects an error rather than stopping at the first one, so one
+run reports all problems. Each message names its location with a dotted path,
+for example `files[0].classes[0].members[0].params[0].type`.
+"""
+
 from typing import Any
 
 from code_engine.docstyle import STYLES, unknown_style_message
@@ -16,6 +23,7 @@ PARAM_REQUIRED = {"name", "type"}
 
 
 def validate_spec(spec: Any) -> list[str]:
+    """Return every schema error in the spec, or an empty list if it is valid."""
     if not isinstance(spec, dict):
         return ["spec must be a mapping"]
     errors: list[str] = []
@@ -78,6 +86,7 @@ def _member(member: Any, path: str, seen_members: dict[str, str], errors: list[s
 
 
 def banner_errors(banner: Any, path: str) -> list[str]:
+    """Check banner settings. Shared by spec validation, config validation, and rendering."""
     if not isinstance(banner, dict):
         return [f"{path}: expected a mapping"]
     errors: list[str] = []

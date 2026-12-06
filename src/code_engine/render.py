@@ -1,3 +1,9 @@
+"""Turn a validated spec into header and source text.
+
+Rendering is pure: it reads templates and returns strings. It never touches
+the output directory, so a failure here leaves nothing half-written.
+"""
+
 from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
@@ -67,6 +73,10 @@ def _class_view(cls: dict, style: str) -> dict:
 
 
 def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
+    """Render every file in the spec, returning a mapping from output file name to content.
+
+    Expects a spec that has already passed validate_spec.
+    """
     style = resolve_style(spec.get("doc_style"), config.doc_style)
     banner = _banner(spec, config)
     outputs = {}
