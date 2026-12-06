@@ -1,3 +1,3 @@
 # The engine never writes function bodies
 
-Generated files contain declarations, Doxygen comments, and fenced body regions only. Bodies are filled in by humans or AI after generation, so the engine's output stays deterministic and reviewable. Regeneration preserves the contents of fences.
+Generated `.cpp` files contain declarations, Doxygen comments, and an empty `{ }` for each function. Bodies are written by humans or AI after generation. On regeneration the engine keeps existing body code, matched by each function's key (class, name, and parameter types), and refuses to continue if a body has no matching declaration. Bodies are kept as plain C++ rather than marked with comment fences, so the generated code stays ordinary, and only the tokenizer of libclang (ADR 0004) is needed to find them.

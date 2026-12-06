@@ -13,17 +13,22 @@ flowchart TD
     B --> D[Collect config errors]
     C --> E[Decode UTF-8 and parse YAML]
     E --> F[Validate schema]
+    A --> K[Read bodies from existing .cpp files]
     D --> G{Any errors?}
     F --> G
     G -- Yes --> H[Print every error with location, exit 1]
-    G -- No --> I[Render header and source in memory]
-    I --> J[Write files as UTF-8]
+    G -- No --> I[Render header and source in memory, keeping bodies]
+    K --> I
+    I --> L{Orphaned bodies?}
+    L -- Yes --> H
+    L -- No --> J[Write files as UTF-8]
 ```
 
 1. **Config.** `code_engine.yaml` is found at the repo root (the nearest `.git`). Its problems are collected, not raised.
 2. **Spec.** The file is read once as bytes, decoded as UTF-8, and parsed as YAML.
 3. **Validate.** The parsed data is checked against the schema. Every problem is collected, with its location.
-4. **Render, then write.** Text is built in memory. Only then are files written, as UTF-8.
+4. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
+5. **Render, then write.** Text is built in memory. A body with no matching declaration stops the run. Only then are files written, as UTF-8.
 
 Because errors from config and spec are gathered before anything is rendered, one run reports every problem.
 
@@ -35,7 +40,8 @@ Because errors from config and spec are gathered before anything is rendered, on
 | `config.py` | Reads `code_engine.yaml` and returns settings plus errors |
 | `spec.py` | Turns raw spec bytes into a dict |
 | `validate.py` | Schema rules: required and unknown fields, duplicates, style and banner values |
-| `render.py` | Builds the template context and renders each file |
+| `bodies.py` | Reads existing function bodies from a `.cpp`, using libclang's tokenizer |
+| `render.py` | Builds the template context, fills in kept bodies, and reports orphans |
 | `docstyle.py` | Comment delimiters for the four Doxygen styles, and style resolution |
 | `errors.py` | `SettingsError`, the base for problems found at render time |
 | `templates/` | Jinja2 templates for the header and source files |
@@ -50,7 +56,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 ## Rules that shape the code
 
 - **Rendering is pure.** `render.py` returns strings and never touches the output directory, so a failed run leaves nothing half-written.
-- **The engine never writes function bodies** (ADR 0002). Body regions are reserved for people or AI to fill in.
+- **The engine never writes function bodies** (ADR 0002). It writes an empty `{ }`, and keeps whatever people or AI put there.
 - **The spec owns declarations** (ADR 0003). Regeneration overwrites them, so hand edits to declarations are not preserved.
 - **Output is deterministic.** The same spec gives the same bytes, which is what makes golden-file tests possible.
 

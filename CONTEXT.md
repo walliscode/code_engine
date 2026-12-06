@@ -20,9 +20,16 @@ _Avoid_: Stub, scaffold, template output
 A class, member, or free function signature in a skeleton. The spec is its only source of truth.
 _Avoid_: Signature (when referring to the whole entry)
 
-**Fence**:
-A paired `BEGIN` / `END` comment marker around a body region a human or AI fills in. Regeneration preserves the contents of fences, except when a signature change removes the body.
-_Avoid_: Marker region, protected block
+**Body**:
+The code between the braces of a generated function in a `.cpp`. The engine writes it empty, a human or AI fills it in, and regeneration keeps it, matched by the function's key.
+_Avoid_: Fence, marker region, protected block
+
+**Body key**:
+The class, name, and parameter types of a function, e.g. `SensorReader::read(std::uint32_t)`. Parameter names are not part of the key.
+_Avoid_: Signature id
+
+**Orphaned body**:
+A body with code whose key no longer matches any declaration in the spec. Generation refuses until it is moved or removed.
 
 **Overwrite**:
 Regeneration replacing a declaration in a skeleton with the spec's version. Declarations are never preserved from a hand edit.
@@ -41,7 +48,7 @@ A generation mode that applies every change in the preview without asking.
 _Avoid_: Yes mode, non-interactive
 
 **Signature-change mode**:
-A dedicated mode that deletes the fenced body of any declaration whose signature changed, without asking.
+A dedicated mode that deletes the body of any declaration whose signature changed, without asking.
 _Avoid_: Body reset
 
 **Reverse generation**:

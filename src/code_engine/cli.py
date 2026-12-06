@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from code_engine.bodies import read_bodies
 from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
 from code_engine.render import render_feature
@@ -61,11 +62,18 @@ def main(argv: list[str]) -> int:
     if errors:
         return _report(errors)
 
+    existing = {
+        f"{file['name']}.cpp": read_bodies((args.out / f"{file['name']}.cpp").read_bytes())
+        for file in spec["files"]
+        if (args.out / f"{file['name']}.cpp").exists()
+    }
     try:
-        outputs = render_feature(spec, config)
+        outputs, problems = render_feature(spec, config, existing)
     except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
+    if problems:
+        return _report(problems)
 
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in outputs.items():

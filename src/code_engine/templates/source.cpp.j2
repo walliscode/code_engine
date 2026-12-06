@@ -4,14 +4,12 @@ namespace {{ namespace }} {
 {% for cls in classes %}
 {% for m in cls.members %}
 
-{{ m.returns }} {{ cls.name }}::{{ m.name }}({{ m.params }}) {
-}
+{{ m.returns }} {{ cls.name }}::{{ m.name }}({{ m.params }}) {{ m.body }}
 {% endfor %}
 {% endfor %}
 {% for fn in functions %}
 
-{{ fn.returns }} {{ fn.name }}({{ fn.params }}) {
-}
+{{ fn.returns }} {{ fn.name }}({{ fn.params }}) {{ fn.body }}
 {% endfor %}
 
 }  // namespace {{ namespace }}

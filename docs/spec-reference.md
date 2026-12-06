@@ -72,7 +72,6 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 ### Not built yet
 
 - The effect of `standard` on the CMake target: ticket #10. The field is validated now, and defaults to `c++17`.
-- Fenced body regions: ticket #9.
 - `fill_from`, which fills a class from an existing header: ticket #16.
 
 ## Project config: `code_engine.yaml`
@@ -100,6 +99,26 @@ For `doc_style` and each banner setting, the first value found wins:
 3. the engine default
 
 For example, a spec that sets only `banner.width` keeps the project's `banner.enabled` and `banner.char`.
+
+## Function bodies
+
+Each member and free function gets an empty body in its `.cpp`:
+
+```cpp
+Sample SensorReader::read(std::uint32_t timeout_ms) {
+}
+```
+
+Write the code between the braces. On the next `generate`, the engine keeps it. A body is matched to its function by the class, the name, and the parameter types, so renaming a parameter keeps the body, and changing a type does not.
+
+If a body has code but no declaration in the spec matches it, `generate` stops, lists the orphaned body, and writes nothing. Move the code or remove it, then regenerate. Empty orphaned bodies are removed silently.
+
+Other rules:
+
+- Only function definitions at file or namespace scope are kept. Code in a lambda, a class, or any other block in the `.cpp` is not, so keep only generated declarations and bodies in each `.cpp`.
+- A body with a trailing qualifier such as `const` or `noexcept` is reported as an orphan, because the spec cannot express qualifiers yet.
+- If two bodies with code have the same key, generation stops and asks you to keep one.
+- CRLF line endings in a kept body are written as LF.
 
 ## Doc styles
 
