@@ -1,7 +1,5 @@
-from pathlib import Path
-
 import yaml
 
 
-def load_spec(path: Path) -> dict:
-    return yaml.safe_load(path.read_text())
+def load_spec(raw: bytes) -> dict:
+    return yaml.safe_load(raw.decode("utf-8"))

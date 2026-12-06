@@ -27,16 +27,17 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     config, errors = load_project_config(find_repo_root(Path.cwd()))
+    raw = args.spec.read_bytes()
     try:
-        spec = load_spec(args.spec)
-    except yaml.YAMLError as error:
+        spec = load_spec(raw)
+    except (yaml.YAMLError, UnicodeDecodeError) as error:
         return _report([*errors, f"{args.spec}: not valid YAML: {error}"])
     errors += [f"{args.spec}: {message}" for message in validate_spec(spec)]
     if errors:
         return _report(errors)
 
     try:
-        outputs = render_feature(spec, config, hashlib.sha256(args.spec.read_bytes()).hexdigest())
+        outputs = render_feature(spec, config, hashlib.sha256(raw).hexdigest())
     except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
