@@ -2,7 +2,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from code_engine.config import SettingsError, find_repo_root, load_project_config
+from code_engine.config import find_repo_root, load_project_config
+from code_engine.errors import SettingsError
 from code_engine.render import render_feature
 from code_engine.spec import load_spec
 

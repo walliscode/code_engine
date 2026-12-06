@@ -6,8 +6,7 @@ import yaml
 CONFIG_FILE = "code_engine.yaml"
 
 
-class SettingsError(Exception):
-    pass
+from code_engine.errors import SettingsError
 
 
 class ConfigError(SettingsError):

@@ -75,3 +75,25 @@ def test_banner_width_below_three_fails(tmp_path):
 
     assert result.returncode == 1
     assert "width" in result.stderr
+
+
+def test_repeated_runs_are_byte_identical(tmp_path):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    (tmp_path / "code_engine.yaml").write_text("banner:\n  enabled: true\n")
+
+    assert run_generate(tmp_path, FIXTURE, first).returncode == 0
+    assert run_generate(tmp_path, FIXTURE, second).returncode == 0
+
+    for name in ("sensor_reader.hpp", "sensor_reader.cpp"):
+        assert (first / name).read_bytes() == (second / name).read_bytes()
+
+
+def test_file_block_uses_the_active_doc_style(tmp_path):
+    spec = write_spec(tmp_path, extra="doc_style: triple_slash\n", file_doc="Sensor reader API.")
+    out = tmp_path / "out"
+
+    result = run_generate(tmp_path, spec, out)
+
+    assert result.returncode == 0, result.stderr
+    assert (out / "sensor_reader.hpp").read_text().startswith("/// @file sensor_reader.hpp\n/// @brief Sensor reader API.\n#pragma once")

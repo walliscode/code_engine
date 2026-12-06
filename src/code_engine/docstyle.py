@@ -1,3 +1,5 @@
+from code_engine.errors import SettingsError
+
 DEFAULT_STYLE = "javadoc"
 
 STYLES: dict[str, dict[str, str | None]] = {
@@ -6,9 +8,6 @@ STYLES: dict[str, dict[str, str | None]] = {
     "triple_slash": {"open": None, "prefix": "/// ", "close": None},
     "bang": {"open": None, "prefix": "//! ", "close": None},
 }
-
-
-from code_engine.config import SettingsError
 
 
 class DocStyleError(SettingsError):

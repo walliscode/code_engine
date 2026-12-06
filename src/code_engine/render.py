@@ -2,7 +2,8 @@ from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
 
-from code_engine.config import SettingsError, ProjectConfig
+from code_engine.config import ProjectConfig
+from code_engine.errors import SettingsError
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
