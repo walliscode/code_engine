@@ -20,7 +20,7 @@ namespace: engine::sensors      # required: wraps every generated declaration
 doc_style: qt                   # optional: overrides the project doc style
 banner:                         # optional: overrides the project banner
   enabled: true
-  char: "="
+  char: "/"
   width: 40
 files:                          # required: one entry per generated header/source pair
   - name: sensor_reader         # required: output is sensor_reader.hpp and sensor_reader.cpp
@@ -100,8 +100,8 @@ All four use the same tags. An unknown name stops the run with exit code 1 and l
 
 ## Banner
 
-When enabled, a line of `char` repeated to `width` columns appears above and below the file block. The line is built as `//` followed by `char` repeated `width - 2` times, so `width` is the total column count.
+When enabled, a line of `char` repeated `width` times appears above and below the file block.
 
 - The banner is off by default.
+- `char` must be `/`. Any other value stops the run with exit code 1, because other characters would not form a valid C++ comment.
 - `width` must be an integer of at least 3.
-- `char` must be a single character.

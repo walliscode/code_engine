@@ -59,13 +59,24 @@ def test_project_banner_wraps_file_block(tmp_path):
 
 def test_spec_banner_overrides_project_banner(tmp_path):
     (tmp_path / "code_engine.yaml").write_text("banner:\n  enabled: true\n  char: \"/\"\n  width: 40\n")
-    spec = write_spec(tmp_path, extra="banner:\n  char: \"=\"\n  width: 20\n")
+    spec = write_spec(tmp_path, extra="banner:\n  width: 20\n")
     out = tmp_path / "out"
 
     result = run_generate(tmp_path, spec, out)
 
     assert result.returncode == 0, result.stderr
-    assert "//" + "=" * 18 in (out / "sensor_reader.hpp").read_text()
+    header = (out / "sensor_reader.hpp").read_text()
+    assert header.startswith("/" * 20 + "\n")
+    assert "/" * 21 not in header
+
+
+def test_banner_char_other_than_slash_fails(tmp_path):
+    spec = write_spec(tmp_path, extra="banner:\n  enabled: true\n  char: \"=\"\n")
+
+    result = run_generate(tmp_path, spec, tmp_path / "out")
+
+    assert result.returncode == 1
+    assert "'/'" in result.stderr
 
 
 def test_banner_width_below_three_fails(tmp_path):

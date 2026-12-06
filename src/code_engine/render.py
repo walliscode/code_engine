@@ -29,9 +29,9 @@ def _banner(spec: dict, config: ProjectConfig) -> str:
     if not isinstance(width, int) or width < 3:
         raise BannerError(f"banner width must be an integer of at least 3, got {width!r}")
     char = settings["char"]
-    if not isinstance(char, str) or len(char) != 1:
-        raise BannerError(f"banner char must be a single character, got {char!r}")
-    return f"//{char * (width - 2)}\n"
+    if char != "/":
+        raise BannerError(f"banner char must be '/', got {char!r}")
+    return f"{char * width}\n"
 
 
 def _file_header(name: str, doc: str | None, style: str, banner: str) -> str:
