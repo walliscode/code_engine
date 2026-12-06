@@ -48,6 +48,22 @@ _Avoid_: Body reset
 A command that fills a spec entry's members from an existing header. A class opts in with a `fill_from` field naming the header. Fill adds members found in the header that the spec lacks and leaves existing entries untouched. Declarations the parser can't handle are skipped with a warning. The output is a normal spec change, reviewed like any other.
 _Avoid_: Import, reverse engineering
 
+**Project config**:
+A `code_engine.yaml` file at the repo root that sets the project-wide doc style and the template locations. Every spec draws from it unless the spec overrides a setting.
+_Avoid_: Settings, global config
+
+**Doc style**:
+The comment syntax used for generated Doxygen blocks (for example `/** */`, `/*! */`, `///`, `//!`). Set once in the project config and optionally overridden per spec. The tags inside the comment are the same across styles.
+_Avoid_: Comment format, theme
+
+**Template override**:
+A project-owned file that replaces one of the engine's default templates. Anything not overridden falls back to the engine's default.
+_Avoid_: Custom template, fork
+
+**File header block**:
+The Doxygen `@file` comment at the top of a generated file, optionally wrapped in a banner.
+_Avoid_: License header, preamble
+
 **Spec hash**:
 A digest of the spec, recorded in each generated file's header so stale output can be detected.
 _Avoid_: Checksum, fingerprint
