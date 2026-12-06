@@ -32,6 +32,7 @@ def generate(tmp_path: Path, spec: dict):
     out = tmp_path / "out"
     result = subprocess.run(
         [sys.executable, "-m", "code_engine", "generate", str(path), "--out", str(out)],
+        input="y\n" * 10,
         capture_output=True,
         text=True,
         cwd=tmp_path,

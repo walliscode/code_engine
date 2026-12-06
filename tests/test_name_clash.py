@@ -13,6 +13,7 @@ def generate(tmp_path: Path, spec: dict):
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
     return subprocess.run(
         [sys.executable, "-m", "code_engine", "generate", str(path), "--out", str(tmp_path / "out")],
+        input="y\n" * 10,
         capture_output=True,
         text=True,
         cwd=tmp_path,

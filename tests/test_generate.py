@@ -11,6 +11,7 @@ def test_generate_walking_skeleton_matches_golden_files(tmp_path):
 
     result = subprocess.run(
         [sys.executable, "-m", "code_engine", "generate", str(FIXTURE / "spec.yaml"), "--out", str(out)],
+        input="y\n" * 10,
         capture_output=True,
         text=True,
     )

@@ -13,6 +13,7 @@ import yaml
 from code_engine.bodies import read_bodies
 from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
+from code_engine.preview import confirm, plan_changes
 from code_engine.render import render_feature
 from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
@@ -75,7 +76,15 @@ def main(argv: list[str]) -> int:
     if problems:
         return _report(problems)
 
+    changes = plan_changes(args.out, outputs)
+    for change in changes:
+        print(f"{change.action:9} {change.name}")
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, content in outputs.items():
-        (args.out / name).write_bytes(content.encode("utf-8"))
+    for change in changes:
+        if change.action == "unchanged":
+            continue
+        if confirm(change, sys.stdin, sys.stdout):
+            (args.out / change.name).write_bytes(change.content)
+        else:
+            print(f"skipped   {change.name}")
     return 0

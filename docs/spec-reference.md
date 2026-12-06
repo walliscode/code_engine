@@ -10,6 +10,8 @@ From inside the repo:
 code_engine generate docs/specs/<feature>.yaml --out <output-dir>
 ```
 
+The engine lists every file it would create or overwrite, then asks about each one: `Apply overwrite sensor_reader.hpp? [y/N]`. Only `y` writes the file. Anything else, including an empty answer, skips it. Files whose content is already correct are listed as unchanged and not asked about.
+
 The engine finds `code_engine.yaml` by walking up from the current directory to the nearest `.git`. If there isn't one, it uses the current directory.
 
 Running the same spec produces byte-identical files, written as UTF-8.
