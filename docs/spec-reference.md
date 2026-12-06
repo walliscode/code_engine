@@ -85,7 +85,7 @@ For `doc_style` and each banner setting, the first value found wins:
 2. `code_engine.yaml`
 3. the engine default
 
-For example, a spec that sets only `banner.char` keeps the project's `banner.width` and `enabled`.
+For example, a spec that sets only `banner.width` keeps the project's `banner.enabled` and `banner.char`.
 
 ## Doc styles
 
