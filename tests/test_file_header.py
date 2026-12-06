@@ -8,6 +8,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sensor_reader" / "spec.yaml"
 def run_generate(cwd: Path, spec: Path, out: Path):
     return subprocess.run(
         [sys.executable, "-m", "code_engine", "generate", str(spec), "--out", str(out)],
+        input="y\n" * 10,
         capture_output=True,
         text=True,
         cwd=cwd,

@@ -28,7 +28,7 @@ flowchart TD
 2. **Spec.** The file is read once as bytes, decoded as UTF-8, and parsed as YAML.
 3. **Validate.** The parsed data is checked against the schema. Every problem is collected, with its location.
 4. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
-5. **Render, then write.** Text is built in memory. A body with no matching declaration stops the run. Only then are files written, as UTF-8.
+5. **Preview and write.** Text is built in memory. A body with no matching declaration stops the run. Each file is then listed as create, overwrite, or unchanged, and each change is confirmed before it is written, as UTF-8. Declined files are left alone.
 
 Because errors from config and spec are gathered before anything is rendered, one run reports every problem.
 
@@ -41,6 +41,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 | `spec.py` | Turns raw spec bytes into a dict |
 | `validate.py` | Schema rules: required and unknown fields, duplicates, style and banner values |
 | `bodies.py` | Reads existing function bodies from a `.cpp`, using libclang's tokenizer |
+| `preview.py` | Plans each file as create, overwrite, or unchanged, and confirms each change |
 | `render.py` | Builds the template context, fills in kept bodies, and reports orphans |
 | `docstyle.py` | Comment delimiters for the four Doxygen styles, and style resolution |
 | `errors.py` | `SettingsError`, the base for problems found at render time |

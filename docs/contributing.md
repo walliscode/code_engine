@@ -45,7 +45,7 @@ Only commit the diff if every change in it is intended.
 Add it to the file that covers the behaviour. Follow the pattern already there:
 
 1. Write the spec or config in `tmp_path`, or use a fixture.
-2. Run `python -m code_engine generate` with `subprocess`, from the test's `tmp_path`.
+2. Run `python -m code_engine generate` with `subprocess`, from the test's `tmp_path`. Pass `input="y\n"` so the engine's confirmation prompt accepts each change.
 3. Assert on the exit code, the output files, or the stderr messages.
 
 Write the test first, watch it fail, then make it pass.
