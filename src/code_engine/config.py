@@ -6,6 +6,7 @@ import yaml
 CONFIG_FILE = "code_engine.yaml"
 
 
+from code_engine.docstyle import STYLES
 from code_engine.errors import SettingsError
 
 
@@ -43,7 +44,10 @@ def load_project_config(root: Path) -> ProjectConfig:
         if not target.is_file():
             raise ConfigError(f"template override for {name} not found: {rel}")
         overrides[name] = target
+    doc_style = data.get("doc_style")
+    if doc_style is not None and doc_style not in STYLES:
+        raise ConfigError(f"{CONFIG_FILE}: doc_style: unknown doc style {doc_style!r}; valid styles: {', '.join(STYLES)}")
     banner = data.get("banner") or {}
     if not isinstance(banner, dict):
         raise ConfigError(f"{CONFIG_FILE} banner must be a mapping")
-    return ProjectConfig(doc_style=data.get("doc_style"), template_overrides=overrides, banner=banner)
+    return ProjectConfig(doc_style=doc_style, template_overrides=overrides, banner=banner)
