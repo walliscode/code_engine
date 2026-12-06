@@ -1,0 +1,12 @@
+#include "{{ file }}.hpp"
+
+namespace {{ namespace }} {
+{% for cls in classes %}
+{% for m in cls.members %}
+
+{{ m.returns }} {{ cls.name }}::{{ m.name }}({{ m.params }}) {
+}
+{% endfor %}
+{% endfor %}
+
+}  // namespace {{ namespace }}
