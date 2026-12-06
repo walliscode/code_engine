@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -35,12 +36,12 @@ def main(argv: list[str]) -> int:
         return _report(errors)
 
     try:
-        outputs = render_feature(spec, config)
+        outputs = render_feature(spec, config, hashlib.sha256(args.spec.read_bytes()).hexdigest())
     except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
 
     args.out.mkdir(parents=True, exist_ok=True)
     for name, content in outputs.items():
-        (args.out / name).write_text(content)
+        (args.out / name).write_bytes(content.encode("utf-8"))
     return 0
