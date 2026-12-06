@@ -4,15 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "code_engine"
-dynamic = ["version"]
+version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = ["pyyaml", "jinja2"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
-
-[tool.setuptools.dynamic]
-version = {attr = "code_engine.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import sys
 from pathlib import Path
 
@@ -37,7 +36,7 @@ def main(argv: list[str]) -> int:
         return _report(errors)
 
     try:
-        outputs = render_feature(spec, config, hashlib.sha256(raw).hexdigest())
+        outputs = render_feature(spec, config)
     except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
