@@ -12,7 +12,7 @@ from code_engine.config import ProjectConfig
 from code_engine.errors import SettingsError
 from code_engine.validate import DEFAULT_STANDARD
 from code_engine.validate import banner_errors
-from code_engine.bodies import body_key, is_empty
+from code_engine.bodies import body_key, chosen_body, has_conflict
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
@@ -67,18 +67,18 @@ def _member_view(
     style: str,
     indent: str,
     class_name: str | None,
-    bodies: dict[str, str],
+    bodies: dict[str, list[str]],
     used: set[str],
 ) -> dict:
     params = ", ".join(f"{p['type']} {p['name']}" for p in member.get("params", []))
     doc = comment(style, _member_doc_lines(member), indent=indent)
     key = body_key(class_name, member["name"], [p["type"] for p in member.get("params", [])])
     used.add(key)
-    body = bodies.get(key, EMPTY_BODY)
+    body = chosen_body(bodies.get(key, [])) or EMPTY_BODY
     return {"name": member["name"], "returns": member["returns"], "params": params, "doc": doc, "body": "{" + body + "}"}
 
 
-def _class_view(cls: dict, style: str, bodies: dict[str, str], used: set[str]) -> dict:
+def _class_view(cls: dict, style: str, bodies: dict[str, list[str]], used: set[str]) -> dict:
     doc = comment(style, [f"@brief {cls['doc']}"] if cls.get("doc") else [], indent="")
     return {
         "name": cls["name"],
@@ -90,7 +90,7 @@ def _class_view(cls: dict, style: str, bodies: dict[str, str], used: set[str]) -
 def render_feature(
     spec: dict,
     config: ProjectConfig,
-    existing_bodies: dict[str, dict[str, str]] | None = None,
+    existing_bodies: dict[str, dict[str, list[str]]] | None = None,
 ) -> tuple[dict[str, str], list[str]]:
     """Render every file in the spec.
 
@@ -113,8 +113,13 @@ def render_feature(
         functions = [_member_view(fn, style, "", None, bodies, used) for fn in file.get("functions", [])]
         problems += [
             f"{cpp_name}: body for {key} has no matching declaration in the spec; move or remove it, then regenerate"
-            for key, body in bodies.items()
-            if key not in used and not is_empty(body)
+            for key, texts in bodies.items()
+            if key not in used and chosen_body(texts)
+        ]
+        problems += [
+            f"{cpp_name}: more than one body with code for {key}; keep one, then regenerate"
+            for key, texts in bodies.items()
+            if key in used and has_conflict(texts)
         ]
         for ext, template in (("hpp", "header.hpp.j2"), ("cpp", "source.cpp.j2")):
             name = f"{file['name']}.{ext}"

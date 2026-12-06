@@ -113,6 +113,13 @@ Write the code between the braces. On the next `generate`, the engine keeps it. 
 
 If a body has code but no declaration in the spec matches it, `generate` stops, lists the orphaned body, and writes nothing. Move the code or remove it, then regenerate. Empty orphaned bodies are removed silently.
 
+Other rules:
+
+- Only function definitions at file or namespace scope are kept. Code in a lambda, a class, or any other block in the `.cpp` is not, so keep only generated declarations and bodies in each `.cpp`.
+- A body with a trailing qualifier such as `const` or `noexcept` is reported as an orphan, because the spec cannot express qualifiers yet.
+- If two bodies with code have the same key, generation stops and asks you to keep one.
+- CRLF line endings in a kept body are written as LF.
+
 ## Doc styles
 
 | Name | Output |

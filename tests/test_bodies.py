@@ -116,3 +116,52 @@ def test_repeated_runs_with_bodies_are_byte_identical(tmp_path):
 
     assert first.returncode == 0 and second.returncode == 0
     assert (out / "sensor_reader.cpp").read_bytes() == snapshot
+
+
+def test_lambda_with_inner_if_does_not_create_a_false_orphan(tmp_path):
+    out = tmp_path / "out"
+    generate(tmp_path, BASE, out)
+    cpp = out / "sensor_reader.cpp"
+    cpp.write_text(cpp.read_text().replace("}  // namespace", "auto f = [](int a) { if (a) { g(); } };\n\n}  // namespace"))
+
+    result = generate(tmp_path, BASE, out)
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_const_method_body_is_refused_not_overwritten(tmp_path):
+    out = tmp_path / "out"
+    generate(tmp_path, BASE, out)
+    cpp = out / "sensor_reader.cpp"
+    text = cpp.read_text().replace(HEADER_ONLY_CHANGE, "Sample SensorReader::read(std::uint32_t timeout_ms) const {")
+    cpp.write_text(text.replace("{\n}", "{\n    return Sample{timeout_ms};\n}", 1))
+
+    result = generate(tmp_path, BASE, out)
+
+    assert result.returncode == 1
+    assert "return Sample{timeout_ms};" in cpp.read_text()
+
+
+def test_duplicate_key_keeps_the_non_empty_body(tmp_path):
+    out = tmp_path / "out"
+    generate(tmp_path, BASE, out)
+    cpp = out / "sensor_reader.cpp"
+    cpp.write_text(cpp.read_text().replace("}  // namespace", "Sample make_sample(std::uint32_t seed) {\n    return Sample{seed};\n}\n\n}  // namespace"))
+
+    result = generate(tmp_path, BASE, out)
+
+    assert result.returncode == 0, result.stderr
+    assert "return Sample{seed};" in cpp.read_text()
+
+
+def test_crlf_body_is_written_with_lf_line_endings(tmp_path):
+    out = tmp_path / "out"
+    generate(tmp_path, BASE, out)
+    cpp = out / "sensor_reader.cpp"
+    cpp.write_bytes(cpp.read_bytes().replace(b"\n", b"\r\n").replace(b"{\r\n}", b"{\r\n    return Sample{timeout_ms};\r\n}", 1))
+
+    result = generate(tmp_path, BASE, out)
+
+    assert result.returncode == 0, result.stderr
+    assert b"\r" not in cpp.read_bytes()
+    assert b"return Sample{timeout_ms};" in cpp.read_bytes()
