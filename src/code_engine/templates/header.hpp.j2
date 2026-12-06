@@ -3,10 +3,10 @@
 namespace {{ namespace }} {
 
 {% for cls in classes %}
-class {{ cls.name }} {
+{{ cls.doc }}class {{ cls.name }} {
 public:
 {% for m in cls.members %}
-    {{ m.returns }} {{ m.name }}({{ m.params }});
+{{ m.doc }}    {{ m.returns }} {{ m.name }}({{ m.params }});
 {% endfor %}
 };
 
