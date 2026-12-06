@@ -12,7 +12,7 @@ def generate(tmp_path: Path, spec: dict, out: Path, answers: str):
     path = tmp_path / "spec.yaml"
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
     return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(path), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(path)],
         input=answers,
         capture_output=True,
         text=True,
@@ -27,7 +27,7 @@ def changed_spec() -> dict:
 
 
 def test_first_run_previews_each_file_as_create_and_writes_on_yes(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = generate(tmp_path, BASE, out, "y\ny\n")
 
@@ -38,7 +38,7 @@ def test_first_run_previews_each_file_as_create_and_writes_on_yes(tmp_path):
 
 
 def test_no_answers_writes_nothing(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = generate(tmp_path, BASE, out, "")
 
@@ -48,7 +48,7 @@ def test_no_answers_writes_nothing(tmp_path):
 
 
 def test_declining_an_overwrite_leaves_that_file_untouched(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
     cpp_before = (out / "sensor_reader.cpp").read_bytes()
 
@@ -61,7 +61,7 @@ def test_declining_an_overwrite_leaves_that_file_untouched(tmp_path):
 
 
 def test_unchanged_files_are_not_prompted(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
 
     result = generate(tmp_path, BASE, out, "")
@@ -72,7 +72,7 @@ def test_unchanged_files_are_not_prompted(tmp_path):
 
 
 def test_preview_lists_every_overwrite_before_any_prompt(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
 
     result = generate(tmp_path, changed_spec(), out, "n\nn\n")
@@ -83,7 +83,7 @@ def test_preview_lists_every_overwrite_before_any_prompt(tmp_path):
 
 
 def test_declined_run_creates_no_directory(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = generate(tmp_path, BASE, out, "n\nn\n")
 
@@ -92,7 +92,7 @@ def test_declined_run_creates_no_directory(tmp_path):
 
 
 def test_only_y_confirms_not_yes(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = generate(tmp_path, BASE, out, "yes\nyes\n")
 

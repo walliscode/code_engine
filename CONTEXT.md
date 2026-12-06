@@ -8,9 +8,21 @@ A deterministic generator that turns an agreed YAML spec into C++ skeletons (hea
 A YAML file describing one small unit of work: a namespace, the files it produces, and the classes, members, and free functions in each. Lives at `docs/specs/<feature>.yaml`.
 _Avoid_: Schema, contract, design doc
 
+**Library**:
+The unit a spec writes into: a directory holding one set of generated files and one CMake target. A spec names its library and the parent directory it lives under. Several specs may write into the same library.
+_Avoid_: Module, package, feature
+
 **Feature**:
-The unit a spec covers, usually one per branch or commit. Names the spec file and the CMake target.
+The unit a spec covers, usually one per branch or commit. Names the spec file.
 _Avoid_: Module, package
+
+**Role**:
+A file's visibility in its library: **public** (installed for consumers), **internal** (installed, for use within this repo only), or **private** (not installed).
+_Avoid_: Visibility, access level
+
+**Mode**:
+The setting in a spec that says what a run may change in its library: **create** (write a new library), **update** (overwrite listed files), **extend** (add listed files), or **delete** (remove listed files). Every run confirms its changes unless forced.
+_Avoid_: Action, operation
 
 **Skeleton**:
 A generated header or source file containing declarations, Doxygen blocks, and empty body regions ready to fill.
@@ -36,7 +48,7 @@ Regeneration replacing a declaration in a skeleton with the spec's version. Decl
 _Avoid_: Sync, update
 
 **Removal**:
-Deleting a declaration or file that the spec no longer declares.
+Deleting a declaration or file that the spec no longer declares, or a file the spec lists in its removal list.
 _Avoid_: Cleanup, prune
 
 **Change preview**:

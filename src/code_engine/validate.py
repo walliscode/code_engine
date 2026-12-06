@@ -5,6 +5,7 @@ run reports all problems. Each message names its location with a dotted path,
 for example `files[0].classes[0].members[0].params[0].type`.
 """
 
+from pathlib import PurePosixPath
 from typing import Any
 
 from code_engine.docstyle import STYLES, unknown_style_message
@@ -12,8 +13,10 @@ from code_engine.docstyle import STYLES, unknown_style_message
 STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
 DEFAULT_STANDARD = "c++17"
 
-SPEC_FIELDS = {"feature", "namespace", "doc_style", "banner", "standard", "files"}
-SPEC_REQUIRED = {"feature", "namespace", "files"}
+SPEC_FIELDS = {"library", "namespace", "doc_style", "banner", "standard", "files"}
+SPEC_REQUIRED = {"library", "namespace", "files"}
+LIBRARY_FIELDS = {"name", "parent"}
+LIBRARY_REQUIRED = {"name", "parent"}
 BANNER_FIELDS = {"enabled", "char", "width"}
 FILE_FIELDS = {"name", "doc", "classes", "functions"}
 FILE_REQUIRED = {"name"}
@@ -31,6 +34,8 @@ def validate_spec(spec: Any) -> list[str]:
         return ["spec must be a mapping"]
     errors: list[str] = []
     _fields(spec, "", SPEC_FIELDS, SPEC_REQUIRED, errors)
+    if "library" in spec:
+        errors += _library_errors(spec["library"], "library")
     if spec.get("doc_style") is not None and spec["doc_style"] not in STYLES:
         errors.append(unknown_style_message("doc_style", spec["doc_style"]))
     if "banner" in spec:
@@ -48,6 +53,8 @@ def validate_spec(spec: Any) -> list[str]:
         if not _mapping(file, path, errors):
             continue
         _fields(file, path, FILE_FIELDS, FILE_REQUIRED, errors)
+        if isinstance(file.get("name"), str) and not _is_relative(file["name"]):
+            errors.append(f"{path}.name: must be a path inside the library, got {file['name']!r}")
         _unique(file.get("name"), path, seen_files, "file name", errors)
         classes = file.get("classes")
         if "classes" in file and not isinstance(classes, list):
@@ -62,6 +69,25 @@ def validate_spec(spec: Any) -> list[str]:
         for k, fn in enumerate(functions or []):
             _member(fn, f"{path}.functions[{k}]", {}, errors, kind="function name", seen_names=seen_classes)
     return errors
+
+
+def _library_errors(library: Any, path: str) -> list[str]:
+    if not isinstance(library, dict):
+        return [f"{path}: expected a mapping"]
+    errors: list[str] = []
+    _fields(library, path, LIBRARY_FIELDS, LIBRARY_REQUIRED, errors)
+    name = library.get("name")
+    if "name" in library and (not isinstance(name, str) or not name or "/" in name or name in (".", "..")):
+        errors.append(f"{path}.name: must be a single directory name, got {name!r}")
+    parent = library.get("parent")
+    if "parent" in library and (not isinstance(parent, str) or not parent or not _is_relative(parent)):
+        errors.append(f"{path}.parent: must be a relative directory inside the repo, got {parent!r}")
+    return errors
+
+
+def _is_relative(path: str) -> bool:
+    candidate = PurePosixPath(path)
+    return not candidate.is_absolute() and ".." not in candidate.parts and "\\" not in path
 
 
 def _class(cls: Any, path: str, seen_classes: dict[str, str], errors: list[str]) -> None:

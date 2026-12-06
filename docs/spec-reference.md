@@ -1,14 +1,16 @@
 # Spec and config reference
 
-How to write a spec for `code_engine`, and how to set project defaults. Specs live in `docs/specs/<feature>.yaml`, one per feature or branch.
+How to write a spec for `code_engine`, and how to set project defaults. Specs live in `docs/specs/<feature>.yaml`, one per branch. Each spec writes into a library (see [Libraries](#libraries-planned)).
 
 ## Running the engine
 
 From inside the repo:
 
 ```
-code_engine generate docs/specs/<feature>.yaml --out <output-dir>
+code_engine generate docs/specs/<feature>.yaml
 ```
+
+The spec's `library` block sets where the files go: `<repo root>/<parent>/<name>/`. `parent` is relative to the repo root, which is the same base `code_engine.yaml` is read from.
 
 The engine lists every file it would create or overwrite, then asks about each one: `Apply create sensor_reader.hpp? [y/N]` for a new file, or `Apply overwrite sensor_reader.hpp? [y/N]` for an existing one. Only `y` writes the file. Anything else, including an empty answer, skips it. Files whose content is already correct are listed as unchanged and not asked about.
 
@@ -23,7 +25,9 @@ Spec and config files must be UTF-8. The engine reads the file's raw bytes and d
 ## Spec fields
 
 ```yaml
-feature: sensor_reader          # required: names the feature
+library:                        # required: where the files go
+  name: sensor_reader           # required: the library directory name
+  parent: src                   # required: relative to the repo root
 namespace: engine::sensors      # required: wraps every generated declaration
 doc_style: qt                   # optional: overrides the project doc style
 banner:                         # optional: overrides the project banner
@@ -75,6 +79,51 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 
 - The effect of `standard` on the CMake target: ticket #10. The field is validated now, and defaults to `c++17`.
 - `fill_from`, which fills a class from an existing header: ticket #16.
+- The library `mode`, file roles, and CMake output below. Placement under `library` is built.
+
+## Libraries (planned)
+
+A spec writes into a **library**: a directory with one CMake target. The spec names the library and where it lives, and each file's `name` is its path relative to the library directory. Subdirectories come from the paths.
+
+```yaml
+library:
+  name: sensors                  # required: the library directory and CMake target name
+  parent: src/                   # required: library directory is src/sensors/
+  mode: create                   # required: create | update | extend | delete
+  cmake:                         # optional: overrides code_engine.yaml for this library
+    minimum_version: "3.23"
+files:
+  - name: include/sensors/sensor_reader   # written as src/sensors/include/sensors/sensor_reader.hpp
+    role: public                 # public | internal | private
+    classes: []
+  - name: src/sensor_reader     # written as src/sensors/src/sensor_reader.cpp
+    role: private
+remove:                          # optional: library-relative paths to delete
+  - src/old_reader.cpp
+```
+
+Rules:
+
+- A file's `role` defaults to `public` under `include/` and `private` under `src/`. Set it explicitly to override.
+- `public` headers are installed to `include/`. `internal` headers are installed for use within this repo only. `private` files are not installed.
+- `mode` says what the run may change (see below). Every run asks before each change, unless `--force` is passed.
+- A library name or file path that two libraries in the project would both use is a duplicate, and generation refuses.
+- Sources and headers are sorted by path in the CMake output.
+
+### Modes
+
+| Mode | Does | Refuses when |
+| --- | --- | --- |
+| `create` | writes a new library, including `CMakeLists.txt` | the library directory already exists |
+| `update` | overwrites the files the spec lists | the library doesn't exist |
+| `extend` | adds the files the spec lists, and adds them to the existing `target_sources` list | the library doesn't exist, or a listed file already exists |
+| `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
+
+A refused run writes nothing and says which condition failed. No mode touches files the spec doesn't name, except `create`, which writes the whole library. `create` and `update` regenerate `CMakeLists.txt` in full. `extend` and `delete` edit its existing list and leave the rest of the file unchanged.
+
+### CMake output (planned)
+
+The default output lists sources with `target_sources` and installs headers with `FILE_SET HEADERS`, which needs CMake 3.23 or newer. `standard` is applied with `CXX_STANDARD` on the target only, so consumers are not forced to the same standard. Set `minimum_version` lower to target an older CMake, which changes the output form. The default `minimum_version` is `3.23`.
 
 ## Project config: `code_engine.yaml`
 
@@ -86,6 +135,8 @@ banner:
   enabled: true
   char: "/"
   width: 48
+cmake:                           # planned: project default for library CMake output
+  minimum_version: "3.23"
 templates:
   header.hpp.j2: templates/my_header.hpp.j2
 ```

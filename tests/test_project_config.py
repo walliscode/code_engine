@@ -7,7 +7,7 @@ FIXTURE_SPEC = Path(__file__).parent / "fixtures" / "sensor_reader" / "spec.yaml
 
 def run_generate(project: Path, out: Path):
     return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(FIXTURE_SPEC), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(FIXTURE_SPEC)],
         input="y\n" * 10,
         capture_output=True,
         text=True,
@@ -21,7 +21,7 @@ def test_template_override_from_project_config_replaces_default(tmp_path):
     (tmp_path / "code_engine.yaml").write_text(
         "templates:\n  header.hpp.j2: templates/header.hpp.j2\n"
     )
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = run_generate(tmp_path, out)
 
@@ -35,7 +35,7 @@ def test_missing_template_override_fails_naming_the_path(tmp_path):
         "templates:\n  header.hpp.j2: templates/missing.hpp.j2\n"
     )
 
-    result = run_generate(tmp_path, tmp_path / "out")
+    result = run_generate(tmp_path, tmp_path / "out" / "sensor_reader")
 
     assert result.returncode != 0
     assert "templates/missing.hpp.j2" in result.stderr
@@ -49,7 +49,7 @@ def test_config_is_found_from_a_subdirectory_of_the_repo(tmp_path):
     subdir = tmp_path / "src" / "deep"
     subdir.mkdir(parents=True)
 
-    result = run_generate(subdir, tmp_path / "out")
+    result = run_generate(subdir, tmp_path / "out" / "sensor_reader")
 
     assert result.returncode == 1
     assert "missing.hpp.j2" in result.stderr
@@ -58,7 +58,7 @@ def test_config_is_found_from_a_subdirectory_of_the_repo(tmp_path):
 def test_malformed_project_config_fails_without_traceback(tmp_path):
     (tmp_path / "code_engine.yaml").write_text("templates: [unclosed\n")
 
-    result = run_generate(tmp_path, tmp_path / "out")
+    result = run_generate(tmp_path, tmp_path / "out" / "sensor_reader")
 
     assert result.returncode == 1
     assert "code_engine.yaml" in result.stderr

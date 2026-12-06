@@ -9,7 +9,7 @@ DOCUMENTED = FIXTURES / "documented" / "spec.yaml"
 
 def run_generate(cwd: Path, spec: Path, out: Path):
     return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(spec), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(spec)],
         input="y\n" * 10,
         capture_output=True,
         text=True,
@@ -18,7 +18,7 @@ def run_generate(cwd: Path, spec: Path, out: Path):
 
 
 def test_default_style_matches_golden_header(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = run_generate(tmp_path, DOCUMENTED, out)
 
@@ -28,7 +28,7 @@ def test_default_style_matches_golden_header(tmp_path):
 
 def test_project_style_applies_when_spec_has_none(tmp_path):
     (tmp_path / "code_engine.yaml").write_text("doc_style: triple_slash\n")
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = run_generate(tmp_path, DOCUMENTED, out)
 
@@ -40,7 +40,7 @@ def test_project_style_applies_when_spec_has_none(tmp_path):
 
 def test_spec_style_overrides_project_style(tmp_path):
     (tmp_path / "code_engine.yaml").write_text("doc_style: triple_slash\n")
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = run_generate(tmp_path, _spec_with_style(tmp_path, "qt"), out)
 
@@ -51,7 +51,7 @@ def test_spec_style_overrides_project_style(tmp_path):
 
 
 def test_bang_style_uses_bang_comments(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = run_generate(tmp_path, _spec_with_style(tmp_path, "bang"), out)
 
@@ -60,7 +60,7 @@ def test_bang_style_uses_bang_comments(tmp_path):
 
 
 def test_unknown_style_fails_listing_valid_styles(tmp_path):
-    result = run_generate(tmp_path, _spec_with_style(tmp_path, "fancy"), tmp_path / "out")
+    result = run_generate(tmp_path, _spec_with_style(tmp_path, "fancy"), tmp_path / "out" / "sensor_reader")
 
     assert result.returncode == 1
     assert "fancy" in result.stderr
@@ -70,15 +70,17 @@ def test_unknown_style_fails_listing_valid_styles(tmp_path):
 
 def _spec_with_style(tmp_path: Path, style: str) -> Path:
     spec = tmp_path / "spec.yaml"
-    spec.write_text(DOCUMENTED.read_text().replace("feature: sensor_reader", f"feature: sensor_reader\ndoc_style: {style}"))
+    spec.write_text(DOCUMENTED.read_text().replace("namespace:", f"doc_style: {style}\nnamespace:"))
     return spec
 
 
 def test_every_style_renders_the_same_tags(tmp_path):
     prefixes = {"javadoc": " * ", "qt": " * ", "triple_slash": "/// ", "bang": "//! "}
     for style, prefix in prefixes.items():
-        out = tmp_path / style
-        result = run_generate(tmp_path, _spec_with_style(tmp_path, style), out)
+        project = tmp_path / style
+        project.mkdir()
+        out = project / "out" / "sensor_reader"
+        result = run_generate(project, _spec_with_style(project, style), out)
 
         assert result.returncode == 0, result.stderr
         header = (out / "sensor_reader.hpp").read_text()
@@ -89,7 +91,7 @@ def test_every_style_renders_the_same_tags(tmp_path):
 def test_unknown_project_style_fails_listing_valid_styles(tmp_path):
     (tmp_path / "code_engine.yaml").write_text("doc_style: fancy\n")
 
-    result = run_generate(tmp_path, DOCUMENTED, tmp_path / "out")
+    result = run_generate(tmp_path, DOCUMENTED, tmp_path / "out" / "sensor_reader")
 
     assert result.returncode == 1
     assert "fancy" in result.stderr

@@ -16,7 +16,7 @@ def generate(cwd: Path, spec: dict, out: Path):
     path = cwd / "spec.yaml"
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
     return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(path), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(path)],
         input="y\n" * 10,
         capture_output=True,
         text=True,
@@ -32,7 +32,7 @@ def write_body(cpp: Path, signature: str, body: str):
 
 
 def test_regeneration_preserves_a_member_body(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     assert generate(tmp_path, BASE, out).returncode == 0
     write_body(out / "sensor_reader.cpp", HEADER_ONLY_CHANGE, "\n    return Sample{timeout_ms};\n")
 
@@ -47,7 +47,7 @@ def test_regeneration_preserves_a_member_body(tmp_path):
 
 
 def test_regeneration_preserves_a_free_function_body(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     write_body(out / "sensor_reader.cpp", "Sample make_sample(std::uint32_t seed) {", "\n    return Sample{seed};\n")
 
@@ -57,7 +57,7 @@ def test_regeneration_preserves_a_free_function_body(tmp_path):
 
 
 def test_bodies_with_braces_and_strings_are_preserved(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     body = '\n    if (timeout_ms == 0) { return Sample{"}"}; }\n    return Sample{};\n'
     write_body(out / "sensor_reader.cpp", HEADER_ONLY_CHANGE, body)
@@ -68,7 +68,7 @@ def test_bodies_with_braces_and_strings_are_preserved(tmp_path):
 
 
 def test_renaming_a_parameter_keeps_the_body(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     write_body(out / "sensor_reader.cpp", HEADER_ONLY_CHANGE, "\n    return Sample{timeout_ms};\n")
 
@@ -81,7 +81,7 @@ def test_renaming_a_parameter_keeps_the_body(tmp_path):
 
 
 def test_orphaned_body_refuses_and_writes_nothing(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     write_body(out / "sensor_reader.cpp", HEADER_ONLY_CHANGE, "\n    return Sample{timeout_ms};\n")
     before = {p.name: p.read_bytes() for p in out.iterdir()}
@@ -96,7 +96,7 @@ def test_orphaned_body_refuses_and_writes_nothing(tmp_path):
 
 
 def test_removing_a_declaration_with_an_empty_body_is_allowed(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
 
     spec = copy.deepcopy(BASE)
@@ -107,7 +107,7 @@ def test_removing_a_declaration_with_an_empty_body_is_allowed(tmp_path):
 
 
 def test_repeated_runs_with_bodies_are_byte_identical(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     write_body(out / "sensor_reader.cpp", HEADER_ONLY_CHANGE, "\n    return Sample{timeout_ms};\n")
 
@@ -120,7 +120,7 @@ def test_repeated_runs_with_bodies_are_byte_identical(tmp_path):
 
 
 def test_lambda_with_inner_if_does_not_create_a_false_orphan(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     cpp = out / "sensor_reader.cpp"
     cpp.write_text(cpp.read_text().replace("}  // namespace", "auto f = [](int a) { if (a) { g(); } };\n\n}  // namespace"))
@@ -131,7 +131,7 @@ def test_lambda_with_inner_if_does_not_create_a_false_orphan(tmp_path):
 
 
 def test_const_method_body_is_refused_not_overwritten(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     cpp = out / "sensor_reader.cpp"
     text = cpp.read_text().replace(HEADER_ONLY_CHANGE, "Sample SensorReader::read(std::uint32_t timeout_ms) const {")
@@ -144,7 +144,7 @@ def test_const_method_body_is_refused_not_overwritten(tmp_path):
 
 
 def test_duplicate_key_keeps_the_non_empty_body(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     cpp = out / "sensor_reader.cpp"
     cpp.write_text(cpp.read_text().replace("}  // namespace", "Sample make_sample(std::uint32_t seed) {\n    return Sample{seed};\n}\n\n}  // namespace"))
@@ -156,7 +156,7 @@ def test_duplicate_key_keeps_the_non_empty_body(tmp_path):
 
 
 def test_crlf_body_is_written_with_lf_line_endings(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     generate(tmp_path, BASE, out)
     cpp = out / "sensor_reader.cpp"
     cpp.write_bytes(cpp.read_bytes().replace(b"\n", b"\r\n").replace(b"{\r\n}", b"{\r\n    return Sample{timeout_ms};\r\n}", 1))

@@ -1,4 +1,4 @@
-"""Command-line entry point: `code_engine generate <spec> --out <dir>`.
+"""Command-line entry point: `code_engine generate <spec>`.
 
 Flow: load project config and spec, validate, render in memory, then write.
 Nothing is written unless every check passes.
@@ -33,7 +33,7 @@ def main(argv: list[str]) -> int:
         description="Generate C++ header and source skeletons from a YAML spec.",
         epilog=(
             "Examples:\n"
-            "  code_engine generate docs/specs/sensor_reader.yaml --out src/sensors\n\n"
+            "  code_engine generate docs/specs/sensor_reader.yaml\n\n"
             "Project settings are read from code_engine.yaml at the repo root.\n"
             "See docs/spec-reference.md for the spec format."
         ),
@@ -44,16 +44,16 @@ def main(argv: list[str]) -> int:
         "generate",
         help="generate skeletons from a spec",
         description=(
-            "Validate a spec and write its header and source skeletons into --out. "
+            "Validate a spec and write its header and source skeletons into its library directory. "
             "Errors are printed with their location and nothing is written."
         ),
         epilog="Project defaults come from code_engine.yaml at the repo root; the spec's own settings override them.",
     )
     generate.add_argument("spec", type=Path, help="path to the spec file, e.g. docs/specs/feature.yaml")
-    generate.add_argument("--out", type=Path, required=True, help="directory to write the generated files into")
     args = parser.parse_args(argv)
 
-    config, errors = load_project_config(find_repo_root(Path.cwd()))
+    root = find_repo_root(Path.cwd())
+    config, errors = load_project_config(root)
     raw = args.spec.read_bytes()
     try:
         spec = load_spec(raw)
@@ -63,10 +63,11 @@ def main(argv: list[str]) -> int:
     if errors:
         return _report(errors)
 
+    library_dir = root / spec["library"]["parent"] / spec["library"]["name"]
     existing = {
-        f"{file['name']}.cpp": read_bodies((args.out / f"{file['name']}.cpp").read_bytes())
+        f"{file['name']}.cpp": read_bodies((library_dir / f"{file['name']}.cpp").read_bytes())
         for file in spec["files"]
-        if (args.out / f"{file['name']}.cpp").exists()
+        if (library_dir / f"{file['name']}.cpp").exists()
     }
     try:
         outputs, problems = render_feature(spec, config, existing)
@@ -76,15 +77,16 @@ def main(argv: list[str]) -> int:
     if problems:
         return _report(problems)
 
-    changes = plan_changes(args.out, outputs)
+    changes = plan_changes(library_dir, outputs)
     for change in changes:
         print(f"{change.action:9} {change.name}")
     for change in changes:
         if change.action == "unchanged":
             continue
         if confirm(change, sys.stdin, sys.stdout):
-            args.out.mkdir(parents=True, exist_ok=True)
-            (args.out / change.name).write_bytes(change.content)
+            target = library_dir / change.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(change.content)
         else:
             print(f"skipped   {change.name}")
     return 0
