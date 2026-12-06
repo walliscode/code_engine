@@ -20,7 +20,12 @@ def load_project_config(root: Path) -> ProjectConfig:
     path = root / CONFIG_FILE
     if not path.exists():
         return ProjectConfig()
-    data = yaml.safe_load(path.read_text()) or {}
+    try:
+        data = yaml.safe_load(path.read_text()) or {}
+    except yaml.YAMLError as error:
+        raise ConfigError(f"{CONFIG_FILE} is not valid YAML: {error}") from error
+    if not isinstance(data, dict):
+        raise ConfigError(f"{CONFIG_FILE} must be a mapping")
     overrides = {}
     for name, rel in (data.get("templates") or {}).items():
         target = root / rel

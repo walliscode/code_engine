@@ -46,3 +46,13 @@ def test_project_config_with_doc_style_is_accepted(tmp_path):
     result = run_generate(tmp_path, tmp_path / "out")
 
     assert result.returncode == 0, result.stderr
+
+
+def test_malformed_project_config_fails_without_traceback(tmp_path):
+    (tmp_path / "code_engine.yaml").write_text("templates: [unclosed\n")
+
+    result = run_generate(tmp_path, tmp_path / "out")
+
+    assert result.returncode == 1
+    assert "code_engine.yaml" in result.stderr
+    assert "Traceback" not in result.stderr
