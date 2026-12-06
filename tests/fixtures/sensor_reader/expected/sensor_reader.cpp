@@ -1,3 +1,6 @@
+/**
+ * @file sensor_reader.cpp
+ */
 #include "sensor_reader.hpp"
 
 namespace engine::sensors {

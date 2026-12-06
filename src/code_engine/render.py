@@ -2,7 +2,7 @@ from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
 
-from code_engine.config import ProjectConfig
+from code_engine.config import SettingsError, ProjectConfig
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
@@ -11,6 +11,31 @@ _env = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+
+
+BANNER_DEFAULTS = {"enabled": False, "char": "/", "width": 48}
+
+
+class BannerError(SettingsError):
+    pass
+
+
+def _banner(spec: dict, config: ProjectConfig) -> str:
+    settings = {**BANNER_DEFAULTS, **config.banner, **(spec.get("banner") or {})}
+    if not settings["enabled"]:
+        return ""
+    width = settings["width"]
+    if not isinstance(width, int) or width < 3:
+        raise BannerError(f"banner width must be an integer of at least 3, got {width!r}")
+    char = settings["char"]
+    if not isinstance(char, str) or len(char) != 1:
+        raise BannerError(f"banner char must be a single character, got {char!r}")
+    return f"//{char * (width - 2)}\n"
+
+
+def _file_header(name: str, doc: str | None, style: str, banner: str) -> str:
+    block = comment(style, [f"@file {name}", *([f"@brief {doc}"] if doc else [])], indent="")
+    return f"{banner}{block}{banner}"
 
 
 def _template(name: str, overrides: dict[str, Path]):
@@ -44,10 +69,17 @@ def _class_view(cls: dict, style: str) -> dict:
 
 def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
     style = resolve_style(spec.get("doc_style"), config.doc_style)
+    banner = _banner(spec, config)
     outputs = {}
     for file in spec["files"]:
         classes = [_class_view(cls, style) for cls in file["classes"]]
-        context = {"namespace": spec["namespace"], "file": file["name"], "classes": classes}
-        outputs[f"{file['name']}.hpp"] = _template("header.hpp.j2", config.template_overrides).render(context)
-        outputs[f"{file['name']}.cpp"] = _template("source.cpp.j2", config.template_overrides).render(context)
+        for ext, template in (("hpp", "header.hpp.j2"), ("cpp", "source.cpp.j2")):
+            name = f"{file['name']}.{ext}"
+            context = {
+                "namespace": spec["namespace"],
+                "file": file["name"],
+                "file_header": _file_header(name, file.get("doc"), style, banner),
+                "classes": classes,
+            }
+            outputs[name] = _template(template, config.template_overrides).render(context)
     return outputs

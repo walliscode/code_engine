@@ -2,8 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from code_engine.config import ConfigError, find_repo_root, load_project_config
-from code_engine.docstyle import DocStyleError
+from code_engine.config import SettingsError, find_repo_root, load_project_config
 from code_engine.render import render_feature
 from code_engine.spec import load_spec
 
@@ -18,14 +17,14 @@ def main(argv: list[str]) -> int:
 
     try:
         config = load_project_config(find_repo_root(Path.cwd()))
-    except ConfigError as error:
+    except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
 
     spec = load_spec(args.spec)
     try:
         outputs = render_feature(spec, config)
-    except DocStyleError as error:
+    except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
 

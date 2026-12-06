@@ -8,7 +8,10 @@ STYLES: dict[str, dict[str, str | None]] = {
 }
 
 
-class DocStyleError(Exception):
+from code_engine.config import SettingsError
+
+
+class DocStyleError(SettingsError):
     pass
 
 
