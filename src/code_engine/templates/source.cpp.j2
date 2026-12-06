@@ -8,5 +8,10 @@ namespace {{ namespace }} {
 }
 {% endfor %}
 {% endfor %}
+{% for fn in functions %}
+
+{{ fn.returns }} {{ fn.name }}({{ fn.params }}) {
+}
+{% endfor %}
 
 }  // namespace {{ namespace }}
