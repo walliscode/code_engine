@@ -1,5 +1,10 @@
 from code_engine.errors import SettingsError
 
+"""Doxygen comment styles.
+
+Each style differs only in delimiters. The tags inside the comment are the same.
+"""
+
 DEFAULT_STYLE = "javadoc"
 
 STYLES: dict[str, dict[str, str | None]] = {
@@ -19,6 +24,7 @@ class DocStyleError(SettingsError):
 
 
 def resolve_style(spec_style: str | None, project_style: str | None) -> str:
+    """Pick the style: spec, then project config, then the default. Raises DocStyleError if unknown."""
     name = spec_style or project_style or DEFAULT_STYLE
     if name not in STYLES:
         raise DocStyleError(unknown_style_message("doc_style", name))
@@ -26,6 +32,10 @@ def resolve_style(spec_style: str | None, project_style: str | None) -> str:
 
 
 def comment(style: str, lines: list[str], indent: str) -> str:
+    """Wrap `lines` in the comment delimiters of `style`, indenting each line by `indent`.
+
+    Returns an empty string when there are no lines, so undocumented items emit nothing.
+    """
     if not lines:
         return ""
     rules = STYLES[style]
