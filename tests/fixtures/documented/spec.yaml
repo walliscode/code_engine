@@ -1,0 +1,14 @@
+feature: sensor_reader
+namespace: engine::sensors
+files:
+  - name: sensor_reader
+    classes:
+      - name: SensorReader
+        doc: Reads calibrated samples from a sensor.
+        members:
+          - name: read
+            returns: Sample
+            doc: Blocks up to timeout_ms and returns one sample.
+            return_doc: The sample read from the sensor.
+            params:
+              - {name: timeout_ms, type: "std::uint32_t", doc: "Maximum wait in milliseconds."}
