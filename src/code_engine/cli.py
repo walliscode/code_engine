@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from code_engine.config import ConfigError, load_project_config
+from code_engine.config import ConfigError, find_repo_root, load_project_config
 from code_engine.render import render_feature
 from code_engine.spec import load_spec
 
@@ -16,7 +16,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     try:
-        config = load_project_config(Path.cwd())
+        config = load_project_config(find_repo_root(Path.cwd()))
     except ConfigError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1

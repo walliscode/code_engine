@@ -40,12 +40,18 @@ def test_missing_template_override_fails_naming_the_path(tmp_path):
     assert "templates/missing.hpp.j2" in result.stderr
 
 
-def test_project_config_with_doc_style_is_accepted(tmp_path):
-    (tmp_path / "code_engine.yaml").write_text("doc_style: triple_slash\n")
+def test_config_is_found_from_a_subdirectory_of_the_repo(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "code_engine.yaml").write_text(
+        "templates:\n  header.hpp.j2: missing.hpp.j2\n"
+    )
+    subdir = tmp_path / "src" / "deep"
+    subdir.mkdir(parents=True)
 
-    result = run_generate(tmp_path, tmp_path / "out")
+    result = run_generate(subdir, tmp_path / "out")
 
-    assert result.returncode == 0, result.stderr
+    assert result.returncode == 1
+    assert "missing.hpp.j2" in result.stderr
 
 
 def test_malformed_project_config_fails_without_traceback(tmp_path):

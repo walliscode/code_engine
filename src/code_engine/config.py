@@ -16,6 +16,13 @@ class ProjectConfig:
     template_overrides: dict[str, Path] = field(default_factory=dict)
 
 
+def find_repo_root(start: Path) -> Path:
+    for candidate in [start, *start.parents]:
+        if (candidate / ".git").exists():
+            return candidate
+    return start
+
+
 def load_project_config(root: Path) -> ProjectConfig:
     path = root / CONFIG_FILE
     if not path.exists():
