@@ -1,0 +1,107 @@
+# Spec and config reference
+
+How to write a spec for `code_engine`, and how to set project defaults. Specs live in `docs/specs/<feature>.yaml`, one per feature or branch.
+
+## Running the engine
+
+From inside the repo:
+
+```
+code_engine generate docs/specs/<feature>.yaml --out <output-dir>
+```
+
+The engine finds `code_engine.yaml` by walking up from the current directory to the nearest `.git`. If there isn't one, it uses the current directory.
+
+## Spec fields
+
+```yaml
+feature: sensor_reader          # required: names the feature
+namespace: engine::sensors      # required: wraps every generated declaration
+doc_style: qt                   # optional: overrides the project doc style
+banner:                         # optional: overrides the project banner
+  enabled: true
+  char: "="
+  width: 40
+files:                          # required: one entry per generated header/source pair
+  - name: sensor_reader         # required: output is sensor_reader.hpp and sensor_reader.cpp
+    doc: Sensor reader API.     # optional: becomes @brief in the file block
+    classes:
+      - name: SensorReader      # required
+        doc: Reads samples.     # optional: becomes @brief on the class
+        members:
+          - name: read          # required
+            returns: Sample     # required
+            doc: Blocks and returns one sample.   # optional: becomes @brief
+            return_doc: The sample read.          # optional: becomes @return
+            params:
+              - {name: timeout_ms, type: "std::uint32_t", doc: "Maximum wait in ms."}  # doc optional: becomes @param
+```
+
+Every field marked optional can be left out. Unknown fields are not yet rejected; strict validation is ticket #5.
+
+### What each field produces
+
+| Spec field | Output |
+| --- | --- |
+| `files[].name` | `<name>.hpp` and `<name>.cpp` |
+| `files[].doc` | `@brief` in the file block |
+| `classes[].doc` | `@brief` above the class |
+| `members[].doc` | `@brief` above the member |
+| `members[].return_doc` | `@return` above the member |
+| `params[].doc` | `@param <name>` above the member |
+| `banner` | a line above and below the file block (see below) |
+
+The file block names the file with `@file`, for example `@file sensor_reader.hpp`.
+
+### Not built yet
+
+- `standard` (C++ version per spec, default C++17): ticket #7.
+- Free functions: ticket #7.
+- Fenced body regions: ticket #9.
+- `fill_from`, which fills a class from an existing header: ticket #16.
+- Spec hash and engine version in the output header: ticket #6.
+
+## Project config: `code_engine.yaml`
+
+Put this at the repo root. Every key is optional.
+
+```yaml
+doc_style: triple_slash
+banner:
+  enabled: true
+  char: "/"
+  width: 48
+templates:
+  header.hpp.j2: templates/my_header.hpp.j2
+```
+
+Paths under `templates` are relative to the repo root. A missing path, malformed YAML, or a non-mapping file stops the run with exit code 1.
+
+## Settings precedence
+
+For `doc_style` and each banner setting, the first value found wins:
+
+1. the spec
+2. `code_engine.yaml`
+3. the engine default
+
+For example, a spec that sets only `banner.char` keeps the project's `banner.width` and `enabled`.
+
+## Doc styles
+
+| Name | Output |
+| --- | --- |
+| `javadoc` (default) | `/** ... */` with ` * ` on each line |
+| `qt` | `/*! ... */` with ` * ` on each line |
+| `triple_slash` | `/// ...` on each line |
+| `bang` | `//! ...` on each line |
+
+All four use the same tags. An unknown name stops the run with exit code 1 and lists the valid names.
+
+## Banner
+
+When enabled, a line of `char` repeated to `width` columns appears above and below the file block. The line is built as `//` followed by `char` repeated `width - 2` times, so `width` is the total column count.
+
+- The banner is off by default.
+- `width` must be an integer of at least 3.
+- `char` must be a single character.
