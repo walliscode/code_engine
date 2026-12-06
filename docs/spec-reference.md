@@ -12,6 +12,12 @@ code_engine generate docs/specs/<feature>.yaml --out <output-dir>
 
 The engine finds `code_engine.yaml` by walking up from the current directory to the nearest `.git`. If there isn't one, it uses the current directory.
 
+Running the same spec produces byte-identical files, written as UTF-8.
+
+## Encoding
+
+Spec and config files must be UTF-8. The engine reads the file's raw bytes and decodes them as UTF-8 itself, rather than using your system's default encoding, so the same file produces the same output on every machine. A file that isn't valid UTF-8 fails with its path and exit code 1. Generated files are always written as UTF-8.
+
 ## Spec fields
 
 ```yaml
@@ -65,7 +71,6 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 - Free functions: ticket #7.
 - Fenced body regions: ticket #9.
 - `fill_from`, which fills a class from an existing header: ticket #16.
-- Spec hash and engine version in the output header: ticket #6.
 
 ## Project config: `code_engine.yaml`
 

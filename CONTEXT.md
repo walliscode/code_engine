@@ -72,10 +72,6 @@ _Avoid_: Divider, rule
 The Doxygen `@file` comment at the top of a generated file, optionally wrapped in a banner.
 _Avoid_: License header, preamble
 
-**Spec hash**:
-A digest of the spec, recorded in each generated file's header so stale output can be detected.
-_Avoid_: Checksum, fingerprint
-
 **Staleness check**:
 A read-only command that regenerates skeletons in memory and fails if they differ from files on disk.
 _Avoid_: Lint, verify
