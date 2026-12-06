@@ -35,4 +35,8 @@ def plan_changes(out: Path, outputs: dict[str, str]) -> list[Change]:
 def confirm(change: Change, stdin: TextIO, stdout: TextIO) -> bool:
     stdout.write(f"Apply {change.action} {change.name}? [y/N] ")
     stdout.flush()
-    return stdin.readline().strip().lower() in ("y", "yes")
+    try:
+        answer = stdin.readline()
+    except ValueError:
+        return False
+    return answer.strip() == "y"

@@ -79,11 +79,11 @@ def main(argv: list[str]) -> int:
     changes = plan_changes(args.out, outputs)
     for change in changes:
         print(f"{change.action:9} {change.name}")
-    args.out.mkdir(parents=True, exist_ok=True)
     for change in changes:
         if change.action == "unchanged":
             continue
         if confirm(change, sys.stdin, sys.stdout):
+            args.out.mkdir(parents=True, exist_ok=True)
             (args.out / change.name).write_bytes(change.content)
         else:
             print(f"skipped   {change.name}")

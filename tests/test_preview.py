@@ -80,3 +80,21 @@ def test_preview_lists_every_overwrite_before_any_prompt(tmp_path):
     preview = result.stdout.index("overwrite sensor_reader.hpp")
     prompt = result.stdout.index("[y/N]")
     assert preview < prompt
+
+
+def test_declined_run_creates_no_directory(tmp_path):
+    out = tmp_path / "out"
+
+    result = generate(tmp_path, BASE, out, "n\nn\n")
+
+    assert result.returncode == 0, result.stderr
+    assert not out.exists()
+
+
+def test_only_y_confirms_not_yes(tmp_path):
+    out = tmp_path / "out"
+
+    result = generate(tmp_path, BASE, out, "yes\nyes\n")
+
+    assert result.returncode == 0, result.stderr
+    assert not (out / "sensor_reader.hpp").exists()
