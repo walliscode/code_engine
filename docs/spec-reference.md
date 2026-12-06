@@ -37,7 +37,7 @@ files:                          # required: one entry per generated header/sourc
               - {name: timeout_ms, type: "std::uint32_t", doc: "Maximum wait in ms."}  # doc optional: becomes @param
 ```
 
-Every field marked optional can be left out. Unknown fields are not yet rejected; strict validation is ticket #5.
+Every field marked optional can be left out. Unknown fields, missing required fields, and duplicate names fail the run. Every problem is reported in one run, with its location, for example `files[0].classes[0].members[0].params[0].type`, and nothing is written.
 
 ### What each field produces
 
