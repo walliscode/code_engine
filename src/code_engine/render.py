@@ -4,6 +4,7 @@ from jinja2 import Environment, PackageLoader
 
 from code_engine.config import ProjectConfig
 from code_engine.errors import SettingsError
+from code_engine.validate import banner_errors
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
@@ -23,15 +24,12 @@ class BannerError(SettingsError):
 
 def _banner(spec: dict, config: ProjectConfig) -> str:
     settings = {**BANNER_DEFAULTS, **config.banner, **(spec.get("banner") or {})}
+    errors = banner_errors(settings, "banner")
+    if errors:
+        raise BannerError(errors[0])
     if not settings["enabled"]:
         return ""
-    width = settings["width"]
-    if not isinstance(width, int) or width < 3:
-        raise BannerError(f"banner width must be an integer of at least 3, got {width!r}")
-    char = settings["char"]
-    if char != "/":
-        raise BannerError(f"banner char must be '/', got {char!r}")
-    return f"{char * width}\n"
+    return f"{settings['char'] * settings['width']}\n"
 
 
 def _file_header(name: str, doc: str | None, style: str, banner: str) -> str:
@@ -64,7 +62,7 @@ def _class_view(cls: dict, style: str) -> dict:
     return {
         "name": cls["name"],
         "doc": doc,
-        "members": [_member_view(m, style) for m in cls["members"]],
+        "members": [_member_view(m, style) for m in cls.get("members", [])],
     }
 
 
@@ -73,7 +71,7 @@ def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
     banner = _banner(spec, config)
     outputs = {}
     for file in spec["files"]:
-        classes = [_class_view(cls, style) for cls in file["classes"]]
+        classes = [_class_view(cls, style) for cls in file.get("classes", [])]
         for ext, template in (("hpp", "header.hpp.j2"), ("cpp", "source.cpp.j2")):
             name = f"{file['name']}.{ext}"
             context = {

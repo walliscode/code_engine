@@ -3,14 +3,11 @@ from pathlib import Path
 
 import yaml
 
+from code_engine.docstyle import STYLES, unknown_style_message
+from code_engine.validate import banner_errors
+
 CONFIG_FILE = "code_engine.yaml"
-
-
-from code_engine.errors import SettingsError
-
-
-class ConfigError(SettingsError):
-    pass
+CONFIG_KEYS = {"doc_style", "banner", "templates"}
 
 
 @dataclass
@@ -27,23 +24,32 @@ def find_repo_root(start: Path) -> Path:
     return start
 
 
-def load_project_config(root: Path) -> ProjectConfig:
+def load_project_config(root: Path) -> tuple[ProjectConfig, list[str]]:
     path = root / CONFIG_FILE
     if not path.exists():
-        return ProjectConfig()
+        return ProjectConfig(), []
     try:
         data = yaml.safe_load(path.read_text()) or {}
     except yaml.YAMLError as error:
-        raise ConfigError(f"{CONFIG_FILE} is not valid YAML: {error}") from error
+        return ProjectConfig(), [f"{CONFIG_FILE}: not valid YAML: {error}"]
     if not isinstance(data, dict):
-        raise ConfigError(f"{CONFIG_FILE} must be a mapping")
-    overrides = {}
-    for name, rel in (data.get("templates") or {}).items():
-        target = root / rel
-        if not target.is_file():
-            raise ConfigError(f"template override for {name} not found: {rel}")
-        overrides[name] = target
+        return ProjectConfig(), [f"{CONFIG_FILE}: expected a mapping"]
+
+    errors = [f"{CONFIG_FILE}: {key}: unknown field" for key in data if key not in CONFIG_KEYS]
+    doc_style = data.get("doc_style")
+    if doc_style is not None and doc_style not in STYLES:
+        errors.append(unknown_style_message(f"{CONFIG_FILE}: doc_style", doc_style))
     banner = data.get("banner") or {}
-    if not isinstance(banner, dict):
-        raise ConfigError(f"{CONFIG_FILE} banner must be a mapping")
-    return ProjectConfig(doc_style=data.get("doc_style"), template_overrides=overrides, banner=banner)
+    errors += banner_errors(banner, f"{CONFIG_FILE}: banner")
+
+    templates = data.get("templates") or {}
+    if not isinstance(templates, dict):
+        return ProjectConfig(doc_style=doc_style, banner=banner), errors + [f"{CONFIG_FILE}: templates: expected a mapping"]
+    overrides = {}
+    for name, rel in templates.items():
+        target = root / str(rel)
+        if target.is_file():
+            overrides[name] = target
+        else:
+            errors.append(f"{CONFIG_FILE}: template override for {name} not found: {rel}")
+    return ProjectConfig(doc_style=doc_style, template_overrides=overrides, banner=banner), errors
