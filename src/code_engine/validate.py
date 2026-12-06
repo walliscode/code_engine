@@ -1,14 +1,14 @@
 from typing import Any
 
-from code_engine.docstyle import STYLES
+from code_engine.docstyle import STYLES, unknown_style_message
 
 SPEC_FIELDS = {"feature", "namespace", "doc_style", "banner", "files"}
 SPEC_REQUIRED = {"feature", "namespace", "files"}
 BANNER_FIELDS = {"enabled", "char", "width"}
 FILE_FIELDS = {"name", "doc", "classes"}
-FILE_REQUIRED = {"name", "classes"}
+FILE_REQUIRED = {"name"}
 CLASS_FIELDS = {"name", "doc", "members"}
-CLASS_REQUIRED = {"name", "members"}
+CLASS_REQUIRED = {"name"}
 MEMBER_FIELDS = {"name", "doc", "returns", "return_doc", "params"}
 MEMBER_REQUIRED = {"name", "returns"}
 PARAM_FIELDS = {"name", "type", "doc"}
@@ -20,10 +20,10 @@ def validate_spec(spec: Any) -> list[str]:
         return ["spec must be a mapping"]
     errors: list[str] = []
     _fields(spec, "", SPEC_FIELDS, SPEC_REQUIRED, errors)
-    if "doc_style" in spec and spec["doc_style"] not in STYLES:
-        errors.append(_unknown_style("doc_style", spec["doc_style"]))
+    if spec.get("doc_style") is not None and spec["doc_style"] not in STYLES:
+        errors.append(unknown_style_message("doc_style", spec["doc_style"]))
     if "banner" in spec:
-        _banner(spec["banner"], "banner", errors)
+        errors += banner_errors(spec["banner"], "banner")
     files = spec.get("files")
     if "files" in spec and not isinstance(files, list):
         errors.append("files: expected a list")
@@ -77,16 +77,19 @@ def _member(member: Any, path: str, seen_members: dict[str, str], errors: list[s
         _unique(param.get("name"), param_path, seen_params, "parameter name", errors)
 
 
-def _banner(banner: Any, path: str, errors: list[str]) -> None:
-    if not _mapping(banner, path, errors):
-        return
+def banner_errors(banner: Any, path: str) -> list[str]:
+    if not isinstance(banner, dict):
+        return [f"{path}: expected a mapping"]
+    errors: list[str] = []
     _fields(banner, path, BANNER_FIELDS, set(), errors)
     if "enabled" in banner and not isinstance(banner["enabled"], bool):
         errors.append(f"{path}.enabled: expected true or false")
     if "char" in banner and banner["char"] != "/":
         errors.append(f"{path}.char: must be '/', got {banner['char']!r}")
-    if "width" in banner and (not isinstance(banner["width"], int) or banner["width"] < 3):
-        errors.append(f"{path}.width: must be an integer of at least 3, got {banner['width']!r}")
+    width = banner.get("width")
+    if "width" in banner and (isinstance(width, bool) or not isinstance(width, int) or width < 3):
+        errors.append(f"{path}.width: must be an integer of at least 3, got {width!r}")
+    return errors
 
 
 def _fields(node: dict, path: str, allowed: set[str], required: set[str], errors: list[str]) -> None:
@@ -112,7 +115,3 @@ def _unique(name: Any, path: str, seen: dict[str, str], kind: str, errors: list[
         errors.append(f"{path}: duplicate {kind} {name!r} (first declared at {seen[name]})")
     else:
         seen[name] = path
-
-
-def _unknown_style(key: str, value: Any) -> str:
-    return f"{key}: unknown doc style {value!r}; valid styles: {', '.join(STYLES)}"

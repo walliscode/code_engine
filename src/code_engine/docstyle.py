@@ -10,6 +10,10 @@ STYLES: dict[str, dict[str, str | None]] = {
 }
 
 
+def unknown_style_message(where: str, value: object) -> str:
+    return f"{where}: unknown doc style {value!r}; valid styles: {', '.join(STYLES)}"
+
+
 class DocStyleError(SettingsError):
     pass
 
@@ -17,8 +21,7 @@ class DocStyleError(SettingsError):
 def resolve_style(spec_style: str | None, project_style: str | None) -> str:
     name = spec_style or project_style or DEFAULT_STYLE
     if name not in STYLES:
-        valid = ", ".join(STYLES)
-        raise DocStyleError(f"unknown doc style {name!r}; valid styles: {valid}")
+        raise DocStyleError(unknown_style_message("doc_style", name))
     return name
 
 

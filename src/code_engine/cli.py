@@ -11,6 +11,12 @@ from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
 
 
+def _report(messages: list[str]) -> int:
+    for message in messages:
+        print(f"code_engine: {message}", file=sys.stderr)
+    return 1
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="code_engine")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -19,22 +25,15 @@ def main(argv: list[str]) -> int:
     generate.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
 
-    try:
-        config = load_project_config(find_repo_root(Path.cwd()))
-    except SettingsError as error:
-        print(f"code_engine: {error}", file=sys.stderr)
-        return 1
-
+    config, errors = load_project_config(find_repo_root(Path.cwd()))
     try:
         spec = load_spec(args.spec)
     except yaml.YAMLError as error:
-        print(f"code_engine: {args.spec}: not valid YAML: {error}", file=sys.stderr)
-        return 1
-    errors = validate_spec(spec)
+        return _report([*errors, f"{args.spec}: not valid YAML: {error}"])
+    errors += [f"{args.spec}: {message}" for message in validate_spec(spec)]
     if errors:
-        for message in errors:
-            print(f"code_engine: {args.spec}: {message}", file=sys.stderr)
-        return 1
+        return _report(errors)
+
     try:
         outputs = render_feature(spec, config)
     except SettingsError as error:

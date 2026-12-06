@@ -162,3 +162,55 @@ def test_all_errors_are_reported_in_one_run(tmp_path):
     assert "colour" in result.stderr
     assert "files[0].classes[0].members[0].returns" in result.stderr
     assert not out.exists()
+
+
+def test_boolean_banner_width_is_rejected(tmp_path):
+    result, _ = generate(tmp_path, with_change(lambda s: s.update(banner={"enabled": True, "width": True})))
+
+    assert result.returncode == 1
+    assert "banner.width" in result.stderr
+
+
+def test_null_spec_doc_style_means_unset(tmp_path):
+    result, out = generate(tmp_path, with_change(lambda s: s.update(doc_style=None)))
+
+    assert result.returncode == 0, result.stderr
+    assert (out / "sensor_reader.hpp").exists()
+
+
+def test_file_without_classes_is_valid(tmp_path):
+    def change(s):
+        s["files"][0] = {"name": "empty"}
+
+    result, out = generate(tmp_path, with_change(change))
+
+    assert result.returncode == 0, result.stderr
+    assert (out / "empty.hpp").exists()
+
+
+def test_class_without_members_is_valid(tmp_path):
+    def change(s):
+        s["files"][0]["classes"][0] = {"name": "Empty"}
+
+    result, out = generate(tmp_path, with_change(change))
+
+    assert result.returncode == 0, result.stderr
+    assert (out / "sensor_reader.hpp").exists()
+
+
+def test_unknown_key_in_project_config_fails_with_location(tmp_path):
+    (tmp_path / "code_engine.yaml").write_text("colour: red\n")
+
+    result, _ = generate(tmp_path, BASE)
+
+    assert result.returncode == 1
+    assert "code_engine.yaml: colour: unknown field" in result.stderr
+
+
+def test_config_error_is_reported_alongside_spec_errors(tmp_path):
+    (tmp_path / "code_engine.yaml").write_text("doc_style: fancy\n")
+
+    result, _ = generate(tmp_path, with_change(lambda s: s.update(colour="red")))
+
+    assert result.returncode == 1
+    assert "doc_style" in result.stderr and "colour" in result.stderr
