@@ -50,7 +50,7 @@ Notes:
 - Only `name` is required for files and classes, and `name` and `returns` for members. `classes` and `members` may be left out.
 - Class names must be unique across the whole spec, not just within one file.
 - Member names must be unique within a class, so C++ overloads (two members with the same name) are not yet supported.
-- Free function names must be unique across the whole spec, for the same reason.
+- Class and free function names share one namespace and must be unique across the whole spec. A free function cannot have the same name as a class.
 
 ### What each field produces
 

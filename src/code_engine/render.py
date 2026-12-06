@@ -10,6 +10,7 @@ from jinja2 import Environment, PackageLoader
 
 from code_engine.config import ProjectConfig
 from code_engine.errors import SettingsError
+from code_engine.validate import DEFAULT_STANDARD
 from code_engine.validate import banner_errors
 from code_engine.docstyle import comment, resolve_style
 
@@ -91,6 +92,7 @@ def render_feature(spec: dict, config: ProjectConfig) -> dict[str, str]:
                 "file_header": _file_header(name, file.get("doc"), style, banner),
                 "classes": classes,
                 "functions": functions,
+                "standard": spec.get("standard") or DEFAULT_STANDARD,
             }
             outputs[name] = _template(template, config.template_overrides).render(context)
     return outputs

@@ -10,6 +10,7 @@ from typing import Any
 from code_engine.docstyle import STYLES, unknown_style_message
 
 STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
+DEFAULT_STANDARD = "c++17"
 
 SPEC_FIELDS = {"feature", "namespace", "doc_style", "banner", "standard", "files"}
 SPEC_REQUIRED = {"feature", "namespace", "files"}
@@ -42,7 +43,6 @@ def validate_spec(spec: Any) -> list[str]:
         return errors
     seen_files: dict[str, str] = {}
     seen_classes: dict[str, str] = {}
-    seen_functions: dict[str, str] = {}
     for i, file in enumerate(files or []):
         path = f"files[{i}]"
         if not _mapping(file, path, errors):
@@ -60,7 +60,7 @@ def validate_spec(spec: Any) -> list[str]:
             errors.append(f"{path}.functions: expected a list")
             continue
         for k, fn in enumerate(functions or []):
-            _member(fn, f"{path}.functions[{k}]", {}, errors, kind="function name", seen_names=seen_functions)
+            _member(fn, f"{path}.functions[{k}]", {}, errors, kind="function name", seen_names=seen_classes)
     return errors
 
 
