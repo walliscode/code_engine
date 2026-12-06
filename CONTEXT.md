@@ -60,6 +60,14 @@ _Avoid_: Comment format, theme
 A project-owned file that replaces one of the engine's default templates. Anything not overridden falls back to the engine's default.
 _Avoid_: Custom template, fork
 
+**Setting layers**:
+Engine defaults, overridden by the project config, overridden by a spec. Applies to doc style and banner settings.
+_Avoid_: Precedence, hierarchy
+
+**Banner**:
+A divider line above and below the `@file` block, built from a character repeated to a width. Both are settings with engine defaults.
+_Avoid_: Divider, rule
+
 **File header block**:
 The Doxygen `@file` comment at the top of a generated file, optionally wrapped in a banner.
 _Avoid_: License header, preamble
