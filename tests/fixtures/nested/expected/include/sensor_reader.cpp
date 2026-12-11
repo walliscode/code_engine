@@ -1,7 +1,7 @@
 /**
- * @file include/sensors/sensor_reader.cpp
+ * @file include/sensor_reader.cpp
  */
-#include "include/sensors/sensor_reader.hpp"
+#include "include/sensor_reader.hpp"
 
 namespace engine::sensors {
 
