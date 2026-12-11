@@ -60,7 +60,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 - **The engine never writes function bodies** (ADR 0002). It writes an empty `{ }`, and keeps whatever people or AI put there.
 - **The spec owns declarations** (ADR 0003). Regeneration overwrites them, so hand edits to declarations are not preserved.
 - **Output is deterministic.** The same spec gives the same bytes, which is what makes golden-file tests possible.
-- **File roles come from the path unless the spec overrides them.** `roles.py` holds the default rule (`include/` is public, everything else is private), and `render.py` writes the result as an `@role` line in each file block.
+- **File roles come from the path unless the spec overrides them.** `roles.py` holds the default rule (`include/` is public, everything else is private). Roles do not appear in generated files; they're for the CMake output, which is not built yet.
 
 ## Planned work
 

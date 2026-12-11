@@ -1,4 +1,4 @@
-"""File roles: public, internal, or private, set per file in a library.
+"""File roles in a library: public or private.
 
 A file's role defaults from its library-relative path. Files under `include/` are
 public; every other file is private. An explicit `role` in the spec overrides the default.
@@ -6,7 +6,7 @@ public; every other file is private. An explicit `role` in the spec overrides th
 
 from pathlib import PurePosixPath
 
-ROLES = ("public", "internal", "private")
+ROLES = ("public", "private")
 
 
 def role_for(name: str, explicit: str | None) -> str:

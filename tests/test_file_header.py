@@ -32,8 +32,8 @@ def test_default_file_block_names_header_and_source(tmp_path):
     result = run_generate(tmp_path, FIXTURE, out)
 
     assert result.returncode == 0, result.stderr
-    assert (out / "sensor_reader.hpp").read_text().startswith("/**\n * @file sensor_reader.hpp\n * @role private\n */\n#pragma once")
-    assert (out / "sensor_reader.cpp").read_text().startswith("/**\n * @file sensor_reader.cpp\n * @role private\n */\n#include")
+    assert (out / "sensor_reader.hpp").read_text().startswith("/**\n * @file sensor_reader.hpp\n */\n#pragma once")
+    assert (out / "sensor_reader.cpp").read_text().startswith("/**\n * @file sensor_reader.cpp\n */\n#include")
 
 
 def test_file_doc_becomes_brief(tmp_path):
@@ -54,7 +54,7 @@ def test_project_banner_wraps_file_block(tmp_path):
     assert result.returncode == 0, result.stderr
     banner = "/" * 40
     assert (out / "sensor_reader.hpp").read_text().startswith(
-        f"{banner}\n/**\n * @file sensor_reader.hpp\n * @role private\n */\n{banner}\n#pragma once"
+        f"{banner}\n/**\n * @file sensor_reader.hpp\n */\n{banner}\n#pragma once"
     )
 
 
@@ -109,4 +109,4 @@ def test_file_block_uses_the_active_doc_style(tmp_path):
     result = run_generate(tmp_path, spec, out)
 
     assert result.returncode == 0, result.stderr
-    assert (out / "sensor_reader.hpp").read_text().startswith("/// @file sensor_reader.hpp\n/// @role private\n/// @brief Sensor reader API.\n#pragma once")
+    assert (out / "sensor_reader.hpp").read_text().startswith("/// @file sensor_reader.hpp\n/// @brief Sensor reader API.\n#pragma once")

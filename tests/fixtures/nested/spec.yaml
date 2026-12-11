@@ -11,10 +11,3 @@ files:
             returns: Sample
             params:
               - {name: timeout_ms, type: "std::uint32_t"}
-  - name: include/sensor_detail
-    role: internal
-    classes:
-      - name: SensorDetail
-  - name: sensor_reader
-    classes:
-      - name: SensorReaderImpl

@@ -1,6 +1,5 @@
 /**
  * @file include/sensor_reader.cpp
- * @role public
  */
 #include "include/sensor_reader.hpp"
 

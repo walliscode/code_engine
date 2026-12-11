@@ -1,6 +1,5 @@
 /**
  * @file sensor_reader.hpp
- * @role private
  */
 #pragma once
 

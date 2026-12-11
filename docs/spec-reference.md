@@ -72,7 +72,7 @@ Notes:
 | `members[].return_doc` | `@return` above the member |
 | `params[].doc` | `@param <name>` above the member |
 | `banner` | a line above and below the file block (see below) |
-| `role` | an `@role` line in the file block: `public`, `internal`, or `private` |
+| `role` | no output in the file. Sets whether the file is public or private in the library's CMake target (planned) |
 
 The file block names the file with `@file`, for example `@file sensor_reader.hpp`.
 
@@ -80,7 +80,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 
 - The effect of `standard` on the CMake target: ticket #10. The field is validated now, and defaults to `c++17`.
 - `fill_from`, which fills a class from an existing header: ticket #16.
-- The library `mode`, install rules for roles, and CMake output below. Placement under `library` and file roles are built.
+- The library `mode`, the CMake output that uses roles, and install rules. Placement under `library` and file roles are built.
 
 ## Libraries (planned)
 
@@ -95,7 +95,7 @@ library:
     minimum_version: "3.23"
 files:
   - name: include/sensor_reader   # written as src/sensors/include/sensor_reader.hpp
-    role: public                 # public | internal | private
+    role: public                 # public | private
     classes: []
   - name: sensor_reader         # written as src/sensors/sensor_reader.cpp
     role: private
@@ -106,7 +106,7 @@ remove:                          # optional: library-relative paths to delete
 Rules:
 
 - A file's `role` defaults to `public` under `include/` and `private` everywhere else in the library. Set it explicitly to override.
-- `public` headers are installed to `include/`. `internal` headers are installed for use within this repo only. `private` files are not installed.
+- `public` files are the library's interface. `private` files are its implementation. The CMake output reflects this (planned).
 - `mode` says what the run may change (see below). Every run asks before each change, unless `--force` is passed.
 - A library name or file path that two libraries in the project would both use is a duplicate, and generation refuses.
 - Sources and headers are sorted by path in the CMake output.
