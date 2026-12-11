@@ -16,5 +16,6 @@ target_sources(sensors
       mid.cpp
       zeta.cpp
 )
+target_include_directories(sensors PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set_target_properties(sensors PROPERTIES CXX_STANDARD 20)

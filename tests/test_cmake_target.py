@@ -69,8 +69,9 @@ def test_library_without_public_headers_has_no_public_file_set(tmp_path):
 
     assert result.returncode == 0, result.stderr
     text = (library_dir(tmp_path) / "CMakeLists.txt").read_text()
-    assert "PUBLIC" not in text
+    assert "FILE_SET library_public_headers" not in text
     assert "BASE_DIRS" not in text
+    assert "target_include_directories(sensors PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)" in text
     assert "FILE_SET SOURCES" in text
 
 

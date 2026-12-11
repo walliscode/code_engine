@@ -42,7 +42,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 | `validate.py` | Schema rules: required and unknown fields, duplicates, style and banner values |
 | `bodies.py` | Reads existing function bodies from a `.cpp`, using libclang's tokenizer |
 | `preview.py` | Plans each file as create, overwrite, or unchanged, and confirms each change |
-| `render.py` | Builds the template context, fills in kept bodies, and reports orphans |
+| `render.py` | Builds the template context, fills in kept bodies, reports orphans, and renders `CMakeLists.txt` |
 | `docstyle.py` | Comment delimiters for the four Doxygen styles, and style resolution |
 | `errors.py` | `SettingsError`, the base for problems found at render time |
 | `templates/` | Jinja2 templates for the header and source files |
@@ -68,7 +68,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 Planned work, tracked as issues in #3:
 
 - **Library modes** (#37, #38, #40): `create`, `update`, `extend`, and `delete`, each with a precondition checked before any write.
-- **CMake output** (#35, #36): `CMakeLists.txt` with `FILE_SET HEADERS` and `FILE_SET SOURCES`, and the minimum version from config.
+- **CMake minimum version** (#36): a `cmake.minimum_version` setting in project config and per library. Project-level CMake is out of scope for now.
 - **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.
 - **`check`** (#43) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing.
 - **`fill`** (#45) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.
