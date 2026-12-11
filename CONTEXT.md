@@ -17,7 +17,7 @@ The unit a spec covers, usually one per branch or commit. Names the spec file.
 _Avoid_: Module, package
 
 **Role**:
-A file's visibility in its library: **public** (installed for consumers), **internal** (installed, for use within this repo only), or **private** (not installed).
+A file's visibility in its library: **public** (for consumers; its header goes in `include/`) or **private** (for the library only; its header and source sit at the library root). Set on each file in the spec.
 _Avoid_: Visibility, access level
 
 **Mode**:

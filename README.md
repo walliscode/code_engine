@@ -1,12 +1,12 @@
 # code_engine
 
-`code_engine` turns an agreed YAML spec into C++ header and source skeletons, with Doxygen comments and (planned) a CMake library. The spec is the contract: the engine writes declarations and empty body regions, and people or AI fill in the bodies. Each spec writes into a library, a directory with one CMake target, and several specs can merge into the same library.
+`code_engine` turns an agreed YAML spec into C++ header and source skeletons, with Doxygen comments. The spec is the contract: the engine writes declarations and empty body regions, and people or AI fill in the bodies. Each spec writes into a library, a directory with one CMake target. Each file is marked public or private, and the role decides where it goes.
 
 ## Status
 
 Built so far:
 
-- `generate`: writes a header and source per file in the spec
+- `generate`: writes a header and source per file in the spec, into the spec's library directory
 - Strict spec validation, with every error reported with its location
 - Namespaces, free functions, and the C++ `standard` field
 - Function bodies: empty `{ }` in the `.cpp`, kept across regeneration, and refused if orphaned
@@ -14,8 +14,9 @@ Built so far:
 - File header block with an optional banner
 - Project config (`code_engine.yaml`) with template overrides
 - Byte-identical output across runs, written as UTF-8
+- Library placement: output goes to `<repo root>/<parent>/<name>/`
 
-Planned, tracked as issues: the library model and CMake output, with `standard` applied via `CXX_STANDARD` (#10); the change preview and confirmation flow (#11–#14); `check` (#15); `fill` from existing headers (#16); references to existing code (#17); C++ overloads (#27).
+Planned, tracked as issues: file roles (public or private, #34); the CMake output with `FILE_SET` and `CXX_STANDARD` (#35, #36); the modes `create`, `update`, `extend`, and `delete` (#37, #38, #40); duplicate refusal (#39); the change preview and `--force` (#41, #42); `check` (#43); library dependencies (#44); `fill` from existing headers (#45). The status table in [the spec reference](docs/spec-reference.md#status) lists each feature.
 
 The build is driven by issue #3, the feature spec.
 
@@ -39,6 +40,7 @@ library:
 namespace: engine::sensors
 files:
   - name: sensor_reader
+    role: private
     doc: Sensor reader API.
     classes:
       - name: SensorReader
@@ -60,7 +62,7 @@ Generate the skeletons:
 
 It lists each file it would write, and asks before each create or overwrite. Type `y` to write a file.
 
-This writes `src/sensor_reader/sensor_reader.hpp` and `src/sensor_reader/sensor_reader.cpp`. Run `.venv/bin/python -m code_engine --help` for the full command reference, or see the man page in `docs/man/`.
+This writes `src/sensor_reader/sensor_reader.hpp` and `src/sensor_reader/sensor_reader.cpp`. Because the file is `private`, both sit at the library root. A `public` file's header would go in `include/` instead. The `role` line is planned (#34) and the engine rejects it until that is built. Run `.venv/bin/python -m code_engine --help` for the full command reference, or see the man page in `docs/man/`.
 
 ## Documentation
 

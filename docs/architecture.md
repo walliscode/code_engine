@@ -24,7 +24,7 @@ flowchart TD
     L -- No --> J[Write files as UTF-8]
 ```
 
-1. **Config.** `code_engine.yaml` is found at the repo root (the nearest `.git`). Its problems are collected, not raised.
+1. **Config.** `code_engine.yaml` is found at the repo root (the nearest `.git`). Its problems are collected, not raised. Every path in a run, including the spec path and the library `parent`, resolves from that root.
 2. **Spec.** The file is read once as bytes, decoded as UTF-8, and parsed as YAML.
 3. **Validate.** The parsed data is checked against the schema. Every problem is collected, with its location.
 4. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
@@ -56,6 +56,8 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 ## Rules that shape the code
 
+- **Paths resolve from the repo root.** The spec path, the library `parent`, and `code_engine.yaml` all resolve from the nearest `.git`, never from the current directory. (The spec path is still read from the current directory until that change is built.)
+- **A file's role decides its location** (planned, #34). Public headers go in `include/`, and everything else sits at the library root. Specs never write locations.
 - **Rendering is pure.** `render.py` returns strings and never touches the output directory, so a failed run leaves nothing half-written.
 - **The engine never writes function bodies** (ADR 0002). It writes an empty `{ }`, and keeps whatever people or AI put there.
 - **The spec owns declarations** (ADR 0003). Regeneration overwrites them, so hand edits to declarations are not preserved.
@@ -63,4 +65,11 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 ## Planned work
 
-`check` (#15) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing. `fill` (#16) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.
+Planned work, tracked as issues in #3:
+
+- **Roles and placement** (#34): a `role` field on each file, and the location rules that follow from it.
+- **Library modes** (#37, #38, #40): `create`, `update`, `extend`, and `delete`, each with a precondition checked before any write.
+- **CMake output** (#35, #36): `CMakeLists.txt` with `FILE_SET HEADERS` and `FILE_SET SOURCES`, and the minimum version from config.
+- **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.
+- **`check`** (#43) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing.
+- **`fill`** (#45) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.
