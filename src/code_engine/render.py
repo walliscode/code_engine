@@ -14,6 +14,7 @@ from code_engine.validate import DEFAULT_STANDARD
 from code_engine.validate import banner_errors
 from code_engine.bodies import body_key, chosen_body, has_conflict
 from code_engine.docstyle import comment, resolve_style
+from code_engine.roles import role_for
 
 _env = Environment(
     loader=PackageLoader("code_engine", "templates"),
@@ -40,8 +41,8 @@ def _banner(spec: dict, config: ProjectConfig) -> str:
     return f"{settings['char'] * settings['width']}\n"
 
 
-def _file_header(name: str, doc: str | None, style: str, banner: str) -> str:
-    block = comment(style, [f"@file {name}", *([f"@brief {doc}"] if doc else [])], indent="")
+def _file_header(name: str, role: str, doc: str | None, style: str, banner: str) -> str:
+    block = comment(style, [f"@file {name}", f"@role {role}", *([f"@brief {doc}"] if doc else [])], indent="")
     return f"{banner}{block}{banner}"
 
 
@@ -126,7 +127,7 @@ def render_feature(
             context = {
                 "namespace": spec["namespace"],
                 "file": file["name"],
-                "file_header": _file_header(name, file.get("doc"), style, banner),
+                "file_header": _file_header(name, role_for(file["name"] + ".hpp", file.get("role")), file.get("doc"), style, banner),
                 "classes": classes,
                 "functions": functions,
                 "standard": spec.get("standard") or DEFAULT_STANDARD,

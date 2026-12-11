@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from code_engine.docstyle import STYLES, unknown_style_message
+from code_engine.roles import ROLES
 
 STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
 DEFAULT_STANDARD = "c++17"
@@ -18,7 +19,7 @@ SPEC_REQUIRED = {"library", "namespace", "files"}
 LIBRARY_FIELDS = {"name", "parent"}
 LIBRARY_REQUIRED = {"name", "parent"}
 BANNER_FIELDS = {"enabled", "char", "width"}
-FILE_FIELDS = {"name", "doc", "classes", "functions"}
+FILE_FIELDS = {"name", "doc", "role", "classes", "functions"}
 FILE_REQUIRED = {"name"}
 CLASS_FIELDS = {"name", "doc", "members"}
 CLASS_REQUIRED = {"name"}
@@ -53,6 +54,8 @@ def validate_spec(spec: Any) -> list[str]:
         if not _mapping(file, path, errors):
             continue
         _fields(file, path, FILE_FIELDS, FILE_REQUIRED, errors)
+        if "role" in file and file["role"] not in ROLES:
+            errors.append(f"{path}.role: unknown role {file['role']!r}; valid roles: {', '.join(ROLES)}")
         if isinstance(file.get("name"), str) and not _is_relative(file["name"]):
             errors.append(f"{path}.name: must be a path inside the library, got {file['name']!r}")
         _unique(file.get("name"), path, seen_files, "file name", errors)

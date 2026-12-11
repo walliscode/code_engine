@@ -72,6 +72,7 @@ Notes:
 | `members[].return_doc` | `@return` above the member |
 | `params[].doc` | `@param <name>` above the member |
 | `banner` | a line above and below the file block (see below) |
+| `role` | an `@role` line in the file block: `public`, `internal`, or `private` |
 
 The file block names the file with `@file`, for example `@file sensor_reader.hpp`.
 
@@ -79,7 +80,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 
 - The effect of `standard` on the CMake target: ticket #10. The field is validated now, and defaults to `c++17`.
 - `fill_from`, which fills a class from an existing header: ticket #16.
-- The library `mode`, file roles, and CMake output below. Placement under `library` is built.
+- The library `mode`, install rules for roles, and CMake output below. Placement under `library` and file roles are built.
 
 ## Libraries (planned)
 
