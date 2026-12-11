@@ -62,6 +62,14 @@ def _member_doc_lines(member: dict) -> list[str]:
 EMPTY_BODY = "\n"
 
 
+def _output_path(file: dict, ext: str) -> str:
+    """Path relative to the library: a public header goes in include/, everything else at the root."""
+    name = f"{file['name']}.{ext}"
+    if ext == "hpp" and file["role"] == "public":
+        return f"include/{name}"
+    return name
+
+
 def _member_view(
     member: dict,
     style: str,
@@ -94,7 +102,7 @@ def render_feature(
 ) -> tuple[dict[str, str], list[str]]:
     """Render every file in the spec.
 
-    Returns the output content by file name, and the problems that stop the run. `existing_bodies`
+    Returns the output content by path relative to the library, and the problems that stop the run. `existing_bodies`
     maps each output `.cpp` name to the bodies already in it, so their code is kept. A body with code
     that no declaration in the spec claims is an orphan, reported rather than discarded.
 
@@ -131,5 +139,5 @@ def render_feature(
                 "functions": functions,
                 "standard": spec.get("standard") or DEFAULT_STANDARD,
             }
-            outputs[name] = _template(template, config.template_overrides).render(context)
+            outputs[_output_path(file, ext)] = _template(template, config.template_overrides).render(context)
     return outputs, problems

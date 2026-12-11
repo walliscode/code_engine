@@ -45,7 +45,7 @@ banner:                         # optional: overrides the project banner
   width: 40
 files:                          # required: one entry per generated header/source pair
   - name: sensor_reader         # required: a bare name, no slashes or extension
-    role: public                # required (planned): public | private
+    role: public                # required: public | private
     doc: Sensor reader API.     # optional: becomes @brief in the file block
     classes:
       - name: SensorReader      # required
@@ -67,7 +67,7 @@ Notes:
 - Class names must be unique across the whole spec, not just within one file.
 - Member names must be unique within a class, so C++ overloads (two members with the same name) are not yet supported.
 - Class and free function names share one namespace and must be unique across the whole spec. A free function cannot have the same name as a class.
-- A file's `name` is a bare name. Slashes are not allowed, and subfolders are not allowed (planned).
+- A file's `name` is a bare name. Slashes are not allowed, and subfolders are not allowed.
 - A file's location is never written in the spec. Its `role` decides where it goes (see [Roles and locations](#roles-and-locations)).
 
 ### What each field produces
@@ -75,7 +75,7 @@ Notes:
 | Spec field | Output |
 | --- | --- |
 | `files[].name` | a header and a source, named `<name>.hpp` and `<name>.cpp` |
-| `files[].role` (planned) | where the header and source go: see [Roles and locations](#roles-and-locations) |
+| `files[].role` | where the header and source go: see [Roles and locations](#roles-and-locations) |
 | `files[].doc` | `@brief` in the file block |
 | `classes[].doc` | `@brief` above the class |
 | `functions[]` | a free function: declared in the header, defined in the source, inside the namespace |
@@ -93,8 +93,8 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | Feature | Status |
 | --- | --- |
 | `library` with `name` and `parent`, output under `<repo root>/<parent>/<name>/` | built |
-| Bare file names, and `role` decides location (`public` in `include/`, otherwise at the root) | planned (#34) |
-| `role` required, `public` or `private` | planned (#34) |
+| Bare file names, and `role` decides location (`public` in `include/`, otherwise at the root) | built |
+| `role` required, `public` or `private` | built |
 | `mode`: `create`, `update`, `extend`, `delete` | planned (#37, #38, #40) |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET HEADERS` and `FILE_SET SOURCES` | planned (#35) |
@@ -104,7 +104,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `check` | planned (#43) |
 | The effect of `standard` on the CMake target | planned (#35) |
 
-Until the planned features are built, the engine rejects `role`, `mode`, `uses`, and `cmake` as unknown fields.
+Until the planned features are built, the engine rejects `mode`, `uses`, and `cmake` as unknown fields.
 
 ## Libraries
 
