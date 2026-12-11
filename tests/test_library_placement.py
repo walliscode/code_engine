@@ -11,7 +11,7 @@ BASE = {
     "namespace": "engine::sensors",
     "files": [
         {
-            "name": "include/sensors/sensor_reader",
+            "name": "include/sensor_reader",
             "classes": [{"name": "SensorReader", "members": [{"name": "read", "returns": "Sample"}]}],
         }
     ],
@@ -40,15 +40,15 @@ def test_library_is_written_under_parent_and_name(tmp_path):
     result = generate(tmp_path, BASE)
 
     assert result.returncode == 0, result.stderr
-    assert (tmp_path / "src" / "sensors" / "include" / "sensors" / "sensor_reader.hpp").exists()
-    assert (tmp_path / "src" / "sensors" / "include" / "sensors" / "sensor_reader.cpp").exists()
+    assert (tmp_path / "src" / "sensors" / "include" / "sensor_reader.hpp").exists()
+    assert (tmp_path / "src" / "sensors" / "include" / "sensor_reader.cpp").exists()
 
 
 def test_nested_parent_is_created(tmp_path):
     result = generate(tmp_path, with_change(lambda s: s["library"].update(parent="libs/deep")))
 
     assert result.returncode == 0, result.stderr
-    assert (tmp_path / "libs" / "deep" / "sensors" / "include" / "sensors" / "sensor_reader.hpp").exists()
+    assert (tmp_path / "libs" / "deep" / "sensors" / "include" / "sensor_reader.hpp").exists()
 
 
 def test_out_flag_is_no_longer_accepted(tmp_path):
@@ -118,10 +118,10 @@ def test_nested_file_matches_golden_output(tmp_path):
     )
 
     assert result.returncode == 0, result.stderr
-    expected = Path(__file__).parent / "fixtures" / "nested" / "expected" / "include" / "sensors"
+    expected = Path(__file__).parent / "fixtures" / "nested" / "expected" / "include"
     for ext in ("hpp", "cpp"):
         name = f"sensor_reader.{ext}"
-        assert filecmp.cmp(tmp_path / "out" / "sensors" / "include" / "sensors" / name, expected / name, shallow=False), name
+        assert filecmp.cmp(tmp_path / "out" / "sensors" / "include" / name, expected / name, shallow=False), name
 
 
 def test_missing_library_name_reports_its_location(tmp_path):
