@@ -93,18 +93,18 @@ library:
   cmake:                         # optional: overrides code_engine.yaml for this library
     minimum_version: "3.23"
 files:
-  - name: include/sensors/sensor_reader   # written as src/sensors/include/sensors/sensor_reader.hpp
+  - name: include/sensor_reader   # written as src/sensors/include/sensor_reader.hpp
     role: public                 # public | internal | private
     classes: []
-  - name: src/sensor_reader     # written as src/sensors/src/sensor_reader.cpp
+  - name: sensor_reader         # written as src/sensors/sensor_reader.cpp
     role: private
 remove:                          # optional: library-relative paths to delete
-  - src/old_reader.cpp
+  - old_reader.cpp
 ```
 
 Rules:
 
-- A file's `role` defaults to `public` under `include/` and `private` under `src/`. Set it explicitly to override.
+- A file's `role` defaults to `public` under `include/` and `private` everywhere else in the library. Set it explicitly to override.
 - `public` headers are installed to `include/`. `internal` headers are installed for use within this repo only. `private` files are not installed.
 - `mode` says what the run may change (see below). Every run asks before each change, unless `--force` is passed.
 - A library name or file path that two libraries in the project would both use is a duplicate, and generation refuses.
