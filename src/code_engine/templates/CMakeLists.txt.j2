@@ -1,11 +1,9 @@
 cmake_minimum_required(VERSION {{ minimum_version }})
-project({{ name }} CXX)
-
 add_library({{ name }})
 target_sources({{ name }}
 {% if public_headers %}
   PUBLIC
-    FILE_SET HEADERS
+    FILE_SET library_public_headers TYPE HEADERS
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     FILES
 {% for path in public_headers %}
@@ -14,7 +12,7 @@ target_sources({{ name }}
 {% endif %}
   PRIVATE
 {% if private_headers %}
-    FILE_SET private_headers TYPE HEADERS
+    FILE_SET library_private_headers TYPE HEADERS
     FILES
 {% for path in private_headers %}
       {{ path }}

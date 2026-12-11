@@ -97,7 +97,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `role` required, `public` or `private` | built |
 | `mode`: `create`, `update`, `extend`, `delete` | planned (#37, #38, #40) |
 | `uses`: libraries this one links to | planned (#44) |
-| `CMakeLists.txt` with `FILE_SET HEADERS` and `FILE_SET SOURCES` | built (#35) |
+| `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `cmake.minimum_version` (default 4.4) | planned (#36) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
 | `--force`, the change preview with removals and additions | planned (#41, #42) |
@@ -148,7 +148,7 @@ Every run shows a preview and asks before each change, unless `--force` is passe
 
 ### CMake output
 
-The library's `CMakeLists.txt` declares public headers with `FILE_SET HEADERS` (base `include/`), private headers with `FILE_SET private_headers`, and sources with `FILE_SET SOURCES`, all through `target_sources` on the same target, sorted by path. CMake rejects nested file-set base directories, so the private headers use their own set. `FILE_SET SOURCES` needs CMake 4.4 or newer, so the default minimum is 4.4. `standard` is applied with `CXX_STANDARD` on the target only, so consumers are not forced to the same standard.
+The library's `CMakeLists.txt` declares public headers with `FILE_SET library_public_headers` (base `include/`), private headers with `FILE_SET library_private_headers`, and sources with `FILE_SET SOURCES`, all through `target_sources` on the same target, sorted by path. CMake rejects nested file-set base directories, so the private headers use their own set. `FILE_SET SOURCES` needs CMake 4.4 or newer, so the default minimum is 4.4. `standard` is applied with `CXX_STANDARD` on the target only, so consumers are not forced to the same standard.
 
 Install rules (`cmake --install`) are not part of this version.
 
