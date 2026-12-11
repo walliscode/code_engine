@@ -1,0 +1,3 @@
+# A library is a directory, and a mode says what a run may do to it
+
+Each spec writes into a library, and a library is a directory holding one CMake target. Each spec declares a mode (`create`, `update`, `extend`, or `delete`) that says what the run may change, and every run confirms its changes unless `--force` is passed. The engine does not track which files it wrote earlier, so it never needs to decide whether a file is "its own". We chose explicit modes over automatic ownership detection so that the engine stays a simple helper, and so a wrong mode is refused rather than silently overwriting work. We chose one target per library, not one per spec, so that a library can grow across branches.

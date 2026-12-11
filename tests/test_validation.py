@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 BASE = {
-    "feature": "sensor_reader",
+    "library": {"name": "sensor_reader", "parent": "out"},
     "namespace": "engine::sensors",
     "files": [
         {
@@ -31,9 +31,9 @@ BASE = {
 def generate(tmp_path: Path, spec: dict):
     path = tmp_path / "spec.yaml"
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
     result = subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(path), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(path)],
         input="y\n" * 10,
         capture_output=True,
         text=True,

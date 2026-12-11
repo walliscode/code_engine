@@ -8,7 +8,7 @@ A `generate` run does four things, in order. Nothing is written until the last s
 
 ```mermaid
 flowchart TD
-    A[code_engine generate spec --out dir] --> B[Load project config]
+    A[code_engine generate spec] --> B[Load project config]
     A --> C[Read spec bytes]
     B --> D[Collect config errors]
     C --> E[Decode UTF-8 and parse YAML]

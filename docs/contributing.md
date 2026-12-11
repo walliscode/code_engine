@@ -33,8 +33,11 @@ Most tests run the real CLI in a subprocess, on small specs, and check the files
 When an output change is intentional, regenerate the golden files and review the diff:
 
 ```
-.venv/bin/python -m code_engine generate tests/fixtures/sensor_reader/spec.yaml --out tests/fixtures/sensor_reader/expected
-.venv/bin/python -m code_engine generate tests/fixtures/documented/spec.yaml --out tests/fixtures/documented/expected
+.venv/bin/python -m code_engine generate tests/fixtures/sensor_reader/spec.yaml
+cp out/sensor_reader/* tests/fixtures/sensor_reader/expected/   # output path is <parent>/<name>/ from each fixture's library block
+.venv/bin/python -m code_engine generate tests/fixtures/documented/spec.yaml
+cp out/sensor_reader/* tests/fixtures/documented/expected/
+rm -rf out
 git diff tests/fixtures
 ```
 

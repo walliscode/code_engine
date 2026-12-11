@@ -20,5 +20,4 @@ def test_generate_help_explains_arguments():
 
     assert result.returncode == 0
     assert "spec" in result.stdout
-    assert "--out" in result.stdout
     assert "code_engine.yaml" in result.stdout

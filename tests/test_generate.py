@@ -7,12 +7,13 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sensor_reader"
 
 
 def test_generate_walking_skeleton_matches_golden_files(tmp_path):
-    out = tmp_path / "out"
+    out = tmp_path / "out" / "sensor_reader"
 
     result = subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(FIXTURE / "spec.yaml"), "--out", str(out)],
+        [sys.executable, "-m", "code_engine", "generate", str(FIXTURE / "spec.yaml")],
         input="y\n" * 10,
         capture_output=True,
+        cwd=tmp_path,
         text=True,
     )
 

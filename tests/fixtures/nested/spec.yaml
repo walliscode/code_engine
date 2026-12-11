@@ -1,0 +1,13 @@
+library:
+  name: sensors
+  parent: out
+namespace: engine::sensors
+files:
+  - name: include/sensors/sensor_reader
+    classes:
+      - name: SensorReader
+        members:
+          - name: read
+            returns: Sample
+            params:
+              - {name: timeout_ms, type: "std::uint32_t"}
