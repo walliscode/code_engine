@@ -16,7 +16,7 @@ Built so far:
 - Byte-identical output across runs, written as UTF-8
 - Library placement: output goes to `<repo root>/<parent>/<name>/`
 
-Planned, tracked as issues: file roles (public or private, #34); the CMake output with `FILE_SET` and `CXX_STANDARD` (#35, #36); the modes `create`, `update`, `extend`, and `delete` (#37, #38, #40); duplicate refusal (#39); the change preview and `--force` (#41, #42); `check` (#43); library dependencies (#44); `fill` from existing headers (#45). The status table in [the spec reference](docs/spec-reference.md#status) lists each feature.
+Planned, tracked as issues: the CMake output with `FILE_SET` and `CXX_STANDARD` (#35, #36); the modes `create`, `update`, `extend`, and `delete` (#37, #38, #40); duplicate refusal (#39); the change preview and `--force` (#41, #42); `check` (#43); library dependencies (#44); `fill` from existing headers (#45). The status table in [the spec reference](docs/spec-reference.md#status) lists each feature.
 
 The build is driven by issue #3, the feature spec.
 
@@ -62,7 +62,7 @@ Generate the skeletons:
 
 It lists each file it would write, and asks before each create or overwrite. Type `y` to write a file.
 
-This writes `src/sensor_reader/sensor_reader.hpp` and `src/sensor_reader/sensor_reader.cpp`. Because the file is `private`, both sit at the library root. A `public` file's header would go in `include/` instead. The `role` line is planned (#34) and the engine rejects it until that is built. Run `.venv/bin/python -m code_engine --help` for the full command reference, or see the man page in `docs/man/`.
+This writes `sensor_reader.hpp` and `sensor_reader.cpp` into the library directory. Because the file is `private`, both sit at the library root. A `public` file's header would go in `include/` instead. Run `.venv/bin/python -m code_engine --help` for the full command reference, or see the man page in `docs/man/`.
 
 ## Documentation
 

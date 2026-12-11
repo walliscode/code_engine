@@ -11,6 +11,7 @@ BASE = {
     "files": [
         {
             "name": "sensor_reader",
+            "role": "private",
             "classes": [{"name": "SensorReader", "members": [{"name": "read", "returns": "Sample"}]}],
             "functions": [
                 {

@@ -1,5 +1,5 @@
 /**
- * @file include/sensor_reader.hpp
+ * @file sensor_reader.hpp
  */
 #pragma once
 

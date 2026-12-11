@@ -11,6 +11,7 @@ BASE = {
     "files": [
         {
             "name": "sensor_reader",
+            "role": "private",
             "classes": [
                 {
                     "name": "SensorReader",
@@ -181,7 +182,7 @@ def test_null_spec_doc_style_means_unset(tmp_path):
 
 def test_file_without_classes_is_valid(tmp_path):
     def change(s):
-        s["files"][0] = {"name": "empty"}
+        s["files"][0] = {"name": "empty", "role": "private"}
 
     result, out = generate(tmp_path, with_change(change))
 

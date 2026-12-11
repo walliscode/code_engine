@@ -3,7 +3,8 @@ library:
   parent: out
 namespace: engine::sensors
 files:
-  - name: include/sensor_reader
+  - name: sensor_reader
+    role: public
     classes:
       - name: SensorReader
         members:
@@ -11,3 +12,10 @@ files:
             returns: Sample
             params:
               - {name: timeout_ms, type: "std::uint32_t"}
+  - name: sensor_bus
+    role: private
+    classes:
+      - name: SensorBus
+        members:
+          - name: open
+            returns: void

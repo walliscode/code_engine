@@ -57,7 +57,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 ## Rules that shape the code
 
 - **Paths resolve from the repo root.** The spec path, the library `parent`, and `code_engine.yaml` all resolve from the nearest `.git`, never from the current directory. (The spec path is still read from the current directory until that change is built.)
-- **A file's role decides its location** (planned, #34). Public headers go in `include/`, and everything else sits at the library root. Specs never write locations.
+- **A file's role decides its location** (#34). Public headers go in `include/`, and everything else sits at the library root. Specs never write locations.
 - **Rendering is pure.** `render.py` returns strings and never touches the output directory, so a failed run leaves nothing half-written.
 - **The engine never writes function bodies** (ADR 0002). It writes an empty `{ }`, and keeps whatever people or AI put there.
 - **The spec owns declarations** (ADR 0003). Regeneration overwrites them, so hand edits to declarations are not preserved.
@@ -67,7 +67,6 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 Planned work, tracked as issues in #3:
 
-- **Roles and placement** (#34): a `role` field on each file, and the location rules that follow from it.
 - **Library modes** (#37, #38, #40): `create`, `update`, `extend`, and `delete`, each with a precondition checked before any write.
 - **CMake output** (#35, #36): `CMakeLists.txt` with `FILE_SET HEADERS` and `FILE_SET SOURCES`, and the minimum version from config.
 - **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.

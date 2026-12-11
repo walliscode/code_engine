@@ -18,8 +18,9 @@ SPEC_REQUIRED = {"library", "namespace", "files"}
 LIBRARY_FIELDS = {"name", "parent"}
 LIBRARY_REQUIRED = {"name", "parent"}
 BANNER_FIELDS = {"enabled", "char", "width"}
-FILE_FIELDS = {"name", "doc", "classes", "functions"}
-FILE_REQUIRED = {"name"}
+ROLES = ("public", "private")
+FILE_FIELDS = {"name", "role", "doc", "classes", "functions"}
+FILE_REQUIRED = {"name", "role"}
 CLASS_FIELDS = {"name", "doc", "members"}
 CLASS_REQUIRED = {"name"}
 MEMBER_FIELDS = {"name", "doc", "returns", "return_doc", "params"}
@@ -53,8 +54,10 @@ def validate_spec(spec: Any) -> list[str]:
         if not _mapping(file, path, errors):
             continue
         _fields(file, path, FILE_FIELDS, FILE_REQUIRED, errors)
-        if isinstance(file.get("name"), str) and not _is_relative(file["name"]):
-            errors.append(f"{path}.name: must be a path inside the library, got {file['name']!r}")
+        if isinstance(file.get("name"), str) and ("/" in file["name"] or "\\" in file["name"]):
+            errors.append(f"{path}.name: must be a bare name with no slashes, got {file['name']!r}")
+        if "role" in file and file["role"] not in ROLES:
+            errors.append(f"{path}.role: must be one of {', '.join(ROLES)}, got {file['role']!r}")
         _unique(file.get("name"), path, seen_files, "file name", errors)
         classes = file.get("classes")
         if "classes" in file and not isinstance(classes, list):

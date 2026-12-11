@@ -17,7 +17,7 @@ def run_generate(cwd: Path, spec: Path, out: Path):
 
 def write_spec(tmp_path: Path, extra: str = "", file_doc: str | None = None) -> Path:
     spec = tmp_path / "spec.yaml"
-    file_line = "  - name: sensor_reader\n" + (f"    doc: {file_doc}\n" if file_doc else "")
+    file_line = "  - name: sensor_reader\n    role: private\n" + (f"    doc: {file_doc}\n" if file_doc else "")
     spec.write_text(
         f"library:\n  name: sensor_reader\n  parent: out\n{extra}namespace: engine::sensors\nfiles:\n{file_line}"
         "    classes:\n      - name: SensorReader\n        members:\n"
