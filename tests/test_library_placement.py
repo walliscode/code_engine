@@ -118,10 +118,12 @@ def test_nested_file_matches_golden_output(tmp_path):
     )
 
     assert result.returncode == 0, result.stderr
-    expected = Path(__file__).parent / "fixtures" / "nested" / "expected" / "include"
-    for ext in ("hpp", "cpp"):
-        name = f"sensor_reader.{ext}"
-        assert filecmp.cmp(tmp_path / "out" / "sensors" / "include" / name, expected / name, shallow=False), name
+    expected = Path(__file__).parent / "fixtures" / "nested" / "expected"
+    produced = tmp_path / "out" / "sensors"
+    files = sorted(p.relative_to(expected) for p in expected.rglob("*") if p.is_file())
+    assert files, "golden fixture is empty"
+    for rel in files:
+        assert filecmp.cmp(produced / rel, expected / rel, shallow=False), str(rel)
 
 
 def test_missing_library_name_reports_its_location(tmp_path):

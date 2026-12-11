@@ -127,7 +127,7 @@ def render_feature(
             context = {
                 "namespace": spec["namespace"],
                 "file": file["name"],
-                "file_header": _file_header(name, role_for(file["name"] + ".hpp", file.get("role")), file.get("doc"), style, banner),
+                "file_header": _file_header(name, role_for(file["name"], file.get("role")), file.get("doc"), style, banner),
                 "classes": classes,
                 "functions": functions,
                 "standard": spec.get("standard") or DEFAULT_STANDARD,
