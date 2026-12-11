@@ -93,7 +93,7 @@ library:
   cmake:                         # optional: overrides code_engine.yaml for this library
     minimum_version: "3.23"
 files:
-  - name: include/sensor_reader   # written as src/sensors/include/sensors/sensor_reader.hpp
+  - name: include/sensor_reader   # written as src/sensors/include/sensor_reader.hpp
     role: public                 # public | internal | private
     classes: []
   - name: sensor_reader         # written as src/sensors/sensor_reader.cpp
