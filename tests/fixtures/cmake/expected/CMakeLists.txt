@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 4.4)
+project(sensors CXX)
+
+add_library(sensors)
+target_sources(sensors
+  PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
+    FILES
+      include/mid.hpp
+      include/zeta.hpp
+  PRIVATE
+    FILE_SET private_headers TYPE HEADERS
+    FILES
+      alpha.hpp
+    FILE_SET SOURCES
+    FILES
+      alpha.cpp
+      mid.cpp
+      zeta.cpp
+)
+
+set_target_properties(sensors PROPERTIES CXX_STANDARD 20)

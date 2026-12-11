@@ -62,7 +62,7 @@ def test_declining_an_overwrite_leaves_that_file_untouched(tmp_path):
 
 def test_unchanged_files_are_not_prompted(tmp_path):
     out = tmp_path / "out" / "sensor_reader"
-    assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
+    assert generate(tmp_path, BASE, out, "y\ny\ny\n").returncode == 0
 
     result = generate(tmp_path, BASE, out, "")
 
@@ -73,7 +73,7 @@ def test_unchanged_files_are_not_prompted(tmp_path):
 
 def test_preview_lists_every_overwrite_before_any_prompt(tmp_path):
     out = tmp_path / "out" / "sensor_reader"
-    assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
+    assert generate(tmp_path, BASE, out, "y\ny\ny\n").returncode == 0
 
     result = generate(tmp_path, changed_spec(), out, "n\nn\n")
 
