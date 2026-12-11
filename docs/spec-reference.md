@@ -148,7 +148,7 @@ Every run shows a preview and asks before each change, unless `--force` is passe
 
 ### CMake output
 
-The library's `CMakeLists.txt` declares public headers with `FILE_SET library_public_headers` (base `include/`), private headers with `FILE_SET library_private_headers`, and sources with `FILE_SET SOURCES`, all through `target_sources` on the same target, sorted by path. CMake rejects nested file-set base directories, so the private headers use their own set. `FILE_SET SOURCES` needs CMake 4.4 or newer, so the default minimum is 4.4. `standard` is applied with `CXX_STANDARD` on the target only, so consumers are not forced to the same standard.
+The library's `CMakeLists.txt` declares public headers with `FILE_SET library_public_headers` (base `include/`), private headers with `FILE_SET library_private_headers`, and sources with `FILE_SET SOURCES`, all through `target_sources` on the same target, sorted by path. CMake rejects nested file-set base directories, so the private headers use their own set. `standard`, when set, is applied with `CXX_STANDARD` on the target only, so consumers are not forced to the same standard. When it is not set, no standard is written. The file has no `cmake_minimum_required` or `project()`; those are project-level and are out of scope for now.
 
 Install rules (`cmake --install`) are not part of this version.
 

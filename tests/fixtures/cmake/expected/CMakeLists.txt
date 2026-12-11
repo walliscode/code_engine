@@ -1,4 +1,3 @@
-cmake_minimum_required(VERSION 4.4)
 add_library(sensors)
 target_sources(sensors
   PUBLIC

@@ -1,4 +1,3 @@
-cmake_minimum_required(VERSION {{ minimum_version }})
 add_library({{ name }})
 target_sources({{ name }}
 {% if public_headers %}
@@ -25,4 +24,6 @@ target_sources({{ name }}
 {% endfor %}
 )
 
+{% if cxx_standard %}
 set_target_properties({{ name }} PROPERTIES CXX_STANDARD {{ cxx_standard }})
+{% endif %}
