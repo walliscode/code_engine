@@ -1,7 +1,11 @@
-"""Plan a delete run: remove the files a spec lists, and drop them from CMakeLists.txt.
+"""Plan the delete modes: remove a spec's listed files, or the whole library.
 
-Nothing else in the library is touched. A listed file that is not on disk is skipped.
-A refused CMakeLists.txt stops the run before any change is planned.
+`delete` removes the files a spec lists and drops them from CMakeLists.txt. Nothing else
+in the library is touched. A listed file that is not on disk is skipped. A refused
+CMakeLists.txt stops the run before any change is planned.
+
+`delete-library` removes everything in the library directory, including hand-written
+files the spec never names, and then the directory itself. Every item is previewed.
 """
 
 from pathlib import Path
@@ -24,3 +28,12 @@ def plan_delete(spec: dict, library_dir: Path) -> tuple[list[Change], list[str]]
     action = "unchanged" if text == original else "overwrite"
     changes.append(Change(CMAKE_FILE, action, text.encode("utf-8")))
     return changes, []
+
+
+def plan_delete_library(library_dir: Path) -> list[Change]:
+    files = sorted(p.relative_to(library_dir).as_posix() for p in library_dir.rglob("*") if p.is_file())
+    dirs = sorted(
+        (p.relative_to(library_dir).as_posix() for p in library_dir.rglob("*") if p.is_dir()),
+        key=lambda name: (-name.count("/"), name),
+    )
+    return [Change(name, "delete", b"") for name in [*files, *dirs, "."]]

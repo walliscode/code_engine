@@ -16,7 +16,7 @@ from code_engine.errors import SettingsError
 from code_engine.mode import mode_errors
 from code_engine.preview import Change, confirm, plan_changes
 from code_engine.cmake_extend import extend_cmake
-from code_engine.delete_mode import plan_delete
+from code_engine.delete_mode import plan_delete, plan_delete_library
 from code_engine.render import CMAKE_FILE, output_paths, render_feature
 from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
@@ -38,7 +38,12 @@ def _apply(changes: list[Change], library_dir: Path) -> int:
             continue
         if confirm(change, sys.stdin, sys.stdout):
             target = library_dir / change.name
-            if change.action == "delete":
+            if change.action == "delete" and target.is_dir():
+                if any(target.iterdir()):
+                    print(f"kept      {change.name}")
+                else:
+                    target.rmdir()
+            elif change.action == "delete":
                 target.unlink()
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -100,6 +105,8 @@ def main(argv: list[str]) -> int:
         if problems:
             return _report(problems)
         return _apply(changes, library_dir)
+    if spec.get("mode") == "delete-library":
+        return _apply(plan_delete_library(library_dir), library_dir)
 
     existing = {
         f"{file['name']}.cpp": read_bodies((library_dir / f"{file['name']}.cpp").read_bytes())

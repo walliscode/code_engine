@@ -1,0 +1,4 @@
+library:
+  name: sensors
+  parent: out
+mode: delete-library

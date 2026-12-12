@@ -34,7 +34,7 @@ library:                        # required: where the files go
   parent: src                   # required: relative to the repo root
 uses:                           # optional (planned): libraries this one links to, by name
   - legacy
-mode: create                    # optional: create (default) | update | extend | delete
+mode: create                    # optional: create (default) | update | extend | delete | delete-library
 namespace: engine::sensors      # required: wraps every generated declaration
 doc_style: qt                   # optional: overrides the project doc style
 banner:                         # optional: overrides the project banner
@@ -96,6 +96,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `mode`: `create` (default) and `update` | built (#37) |
 | `mode`: `create` (default), `update`, `extend` | built (#37, #38) |
 | `mode`: `delete` | built (#37, #40) |
+| `mode`: `delete-library` | built |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
@@ -115,7 +116,7 @@ Inside a library:
 - A **private** file's header and source both go at the library root.
 - No subfolders beyond `include/`.
 
-A library exists when its `CMakeLists.txt` exists. `create` (the default) is refused when that file exists, and the refusal names the library and says to use `mode: update`. `update`, `extend`, and `delete` are refused when that file is missing. A directory without a `CMakeLists.txt` is not a library. `extend` is also refused when a file it would add already exists, and the refusal names the path. A refused run writes nothing. An `extend` writes only the files its spec lists. It edits the existing `CMakeLists.txt` in place. Each new entry goes into its matching file set, and each set's entries stay sorted. A set that is missing is added in the template's layout. Every other line, including hand-written ones, is kept as it is.
+A library exists when its `CMakeLists.txt` exists. `create` (the default) is refused when that file exists, and the refusal names the library and says to use `mode: update`. `update`, `extend`, `delete`, and `delete-library` are refused when that file is missing. A directory without a `CMakeLists.txt` is not a library. `extend` is also refused when a file it would add already exists, and the refusal names the path. A refused run writes nothing. An `extend` writes only the files its spec lists. It edits the existing `CMakeLists.txt` in place. Each new entry goes into its matching file set, and each set's entries stay sorted. A set that is missing is added in the template's layout. Every other line, including hand-written ones, is kept as it is.
 
 ### Roles and locations
 
@@ -136,8 +137,11 @@ A public header is included from its source by its bare name, for example `#incl
 | `update` | overwrites the files the spec lists | the library's `CMakeLists.txt` is missing |
 | `extend` | adds the files the spec lists, and adds them to the existing `target_sources` file sets | the library's `CMakeLists.txt` is missing, a listed file already exists, the file has no `target_sources` block, or the spec's `standard` differs from the file's `CXX_STANDARD` |
 | `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
+| `delete-library` | removes the whole library directory, including hand-written files the spec doesn't name | the library doesn't exist |
 
-A refused run writes nothing and says which condition failed. No mode touches files the spec doesn't name, except `create`, which writes the whole library. `create` and `update` regenerate `CMakeLists.txt` in full. `extend` and `delete` edit its existing file sets and leave the rest of the file unchanged.
+A refused run writes nothing and says which condition failed. No mode touches files the spec doesn't name, except `create`, which writes the whole library, and `delete-library`, which removes it. `create` and `update` regenerate `CMakeLists.txt` in full. `extend` and `delete` edit its existing file sets and leave the rest of the file unchanged.
+
+A `delete` spec needs `library` and `files`. A `delete-library` spec needs only `library`. Neither needs `namespace`, since neither generates code.
 
 Every run shows a preview and asks before each change, unless `--force` is passed.
 

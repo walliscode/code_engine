@@ -14,7 +14,7 @@ STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
 DEFAULT_STANDARD = "c++17"
 
 SPEC_FIELDS = {"library", "namespace", "mode", "doc_style", "banner", "standard", "files"}
-MODES = ("create", "update", "extend", "delete")
+MODES = ("create", "update", "extend", "delete", "delete-library")
 SPEC_REQUIRED = {"library", "namespace", "files"}
 LIBRARY_FIELDS = {"name", "parent"}
 LIBRARY_REQUIRED = {"name", "parent"}
@@ -35,7 +35,7 @@ def validate_spec(spec: Any) -> list[str]:
     if not isinstance(spec, dict):
         return ["spec must be a mapping"]
     errors: list[str] = []
-    _fields(spec, "", SPEC_FIELDS, SPEC_REQUIRED, errors)
+    _fields(spec, "", SPEC_FIELDS, _required_fields(spec.get("mode")), errors)
     if "library" in spec:
         errors += _library_errors(spec["library"], "library")
     if spec.get("mode") is not None and spec["mode"] not in MODES:
@@ -75,6 +75,15 @@ def validate_spec(spec: Any) -> list[str]:
         for k, fn in enumerate(functions or []):
             _member(fn, f"{path}.functions[{k}]", {}, errors, kind="function name", seen_names=seen_classes)
     return errors
+
+
+def _required_fields(mode: Any) -> set[str]:
+    """Delete-library needs only its library; delete needs the files it lists; other modes generate output."""
+    if mode == "delete-library":
+        return {"library"}
+    if mode == "delete":
+        return {"library", "files"}
+    return SPEC_REQUIRED
 
 
 def _library_errors(library: Any, path: str) -> list[str]:

@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 FIXTURES = Path(__file__).parent / "fixtures"
 BASE_SPEC = FIXTURES / "cmake" / "spec.yaml"
 DELETE_SPEC = FIXTURES / "delete" / "spec.yaml"
@@ -89,3 +91,15 @@ def test_delete_refuses_a_cmakelists_without_target_sources_and_writes_nothing(t
     assert result.returncode == 1
     assert "target_sources" in result.stderr
     assert library_bytes(tmp_path) == before
+
+
+def test_delete_does_not_need_a_namespace(tmp_path):
+    create_base(tmp_path)
+    spec = yaml.safe_load(DELETE_SPEC.read_text())
+    del spec["namespace"]
+    (tmp_path / "delete.yaml").write_text(yaml.safe_dump(spec, sort_keys=False))
+
+    result = generate(tmp_path, tmp_path / "delete.yaml")
+
+    assert result.returncode == 0, result.stderr
+    assert not (library(tmp_path) / "mid.cpp").exists()
