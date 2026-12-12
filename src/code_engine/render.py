@@ -70,6 +70,18 @@ def _output_path(file: dict, ext: str) -> str:
     return name
 
 
+def _cmake_lists(spec: dict, config: ProjectConfig) -> str:
+    files = spec["files"]
+    context = {
+        "name": spec["library"]["name"],
+        "public_headers": sorted(_output_path(f, "hpp") for f in files if f["role"] == "public"),
+        "private_headers": sorted(_output_path(f, "hpp") for f in files if f["role"] == "private"),
+        "sources": sorted(_output_path(f, "cpp") for f in files),
+        "cxx_standard": (spec["standard"].removeprefix("c++") if spec.get("standard") else None),
+    }
+    return _template("CMakeLists.txt.j2", config.template_overrides).render(context)
+
+
 def _member_view(
     member: dict,
     style: str,
@@ -140,4 +152,5 @@ def render_feature(
                 "standard": spec.get("standard") or DEFAULT_STANDARD,
             }
             outputs[_output_path(file, ext)] = _template(template, config.template_overrides).render(context)
+    outputs["CMakeLists.txt"] = _cmake_lists(spec, config)
     return outputs, problems

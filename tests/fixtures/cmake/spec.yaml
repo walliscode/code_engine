@@ -1,0 +1,27 @@
+library:
+  name: sensors
+  parent: out
+namespace: engine::sensors
+standard: c++20
+files:
+  - name: zeta
+    role: public
+    classes:
+      - name: Zeta
+        members:
+          - name: run
+            returns: void
+  - name: alpha
+    role: private
+    classes:
+      - name: Alpha
+        members:
+          - name: go
+            returns: void
+  - name: mid
+    role: public
+    classes:
+      - name: Mid
+        members:
+          - name: step
+            returns: void

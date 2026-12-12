@@ -1,0 +1,30 @@
+add_library({{ name }})
+target_sources({{ name }}
+{% if public_headers %}
+  PUBLIC
+    FILE_SET library_public_headers TYPE HEADERS
+    BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
+    FILES
+{% for path in public_headers %}
+      {{ path }}
+{% endfor %}
+{% endif %}
+  PRIVATE
+{% if private_headers %}
+    FILE_SET library_private_headers TYPE HEADERS
+    FILES
+{% for path in private_headers %}
+      {{ path }}
+{% endfor %}
+{% endif %}
+    FILE_SET SOURCES
+    FILES
+{% for path in sources %}
+      {{ path }}
+{% endfor %}
+)
+target_include_directories({{ name }} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+{% if cxx_standard %}
+set_target_properties({{ name }} PROPERTIES CXX_STANDARD {{ cxx_standard }})
+{% endif %}
