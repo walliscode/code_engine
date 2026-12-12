@@ -68,7 +68,6 @@ Because errors from config and spec are gathered before anything is rendered, on
 Planned work, tracked as issues in #3:
 
 - **Library modes** (#37, #38, #40): `create`, `update`, `extend`, and `delete`, each with a precondition checked before any write.
-- **CMake minimum version** (#36): a `cmake.minimum_version` setting in project config and per library. Project-level CMake is out of scope for now.
 - **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.
 - **`check`** (#43) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing.
 - **`fill`** (#45) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.
