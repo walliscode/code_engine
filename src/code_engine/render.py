@@ -60,6 +60,7 @@ def _member_doc_lines(member: dict) -> list[str]:
 
 
 EMPTY_BODY = "\n"
+CMAKE_FILE = "CMakeLists.txt"
 
 
 def _output_path(file: dict, ext: str) -> str:
@@ -152,5 +153,5 @@ def render_feature(
                 "standard": spec.get("standard") or DEFAULT_STANDARD,
             }
             outputs[_output_path(file, ext)] = _template(template, config.template_overrides).render(context)
-    outputs["CMakeLists.txt"] = _cmake_lists(spec, config)
+    outputs[CMAKE_FILE] = _cmake_lists(spec, config)
     return outputs, problems

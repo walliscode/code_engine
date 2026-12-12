@@ -9,6 +9,8 @@ from test_free_functions import BASE
 
 
 def generate(tmp_path: Path, spec: dict, out: Path, answers: str):
+    if (out / "CMakeLists.txt").exists():
+        spec = {**spec, "mode": "update"}
     path = tmp_path / "spec.yaml"
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
     return subprocess.run(

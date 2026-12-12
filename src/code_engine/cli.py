@@ -13,6 +13,7 @@ import yaml
 from code_engine.bodies import read_bodies
 from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
+from code_engine.mode import mode_errors
 from code_engine.preview import confirm, plan_changes
 from code_engine.render import render_feature
 from code_engine.spec import load_spec
@@ -62,8 +63,13 @@ def main(argv: list[str]) -> int:
     errors += [f"{args.spec}: {message}" for message in validate_spec(spec)]
     if errors:
         return _report(errors)
-
     library_dir = root / spec["library"]["parent"] / spec["library"]["name"]
+    errors += mode_errors(
+        spec.get("mode", "create"), library_dir, str(library_dir.relative_to(root)), args.spec
+    )
+    if errors:
+        return _report(errors)
+
     existing = {
         f"{file['name']}.cpp": read_bodies((library_dir / f"{file['name']}.cpp").read_bytes())
         for file in spec["files"]

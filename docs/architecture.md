@@ -4,7 +4,7 @@ This page explains how a run moves through the engine, and which module owns whi
 
 ## The pipeline
 
-A `generate` run does four things, in order. Nothing is written until the last step.
+A `generate` run does five things, in order. Nothing is written until the last step.
 
 ```mermaid
 flowchart TD
@@ -15,7 +15,8 @@ flowchart TD
     E --> F[Validate schema]
     A --> K[Read bodies from existing .cpp files]
     D --> G{Any errors?}
-    F --> G
+    F --> X[Check mode against whether the library exists]
+    X --> G
     G -- Yes --> H[Print every error with location, exit 1]
     G -- No --> I[Render header and source in memory, keeping bodies]
     K --> I
@@ -27,8 +28,9 @@ flowchart TD
 1. **Config.** `code_engine.yaml` is found at the repo root (the nearest `.git`). Its problems are collected, not raised. Every path in a run, including the spec path and the library `parent`, resolves from that root.
 2. **Spec.** The file is read once as bytes, decoded as UTF-8, and parsed as YAML.
 3. **Validate.** The parsed data is checked against the schema. Every problem is collected, with its location.
-4. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
-5. **Preview and write.** Text is built in memory. A body with no matching declaration stops the run. Each file is then listed as create, overwrite, or unchanged, and each change is confirmed before it is written, as UTF-8. Declined files are left alone.
+4. **Mode.** `create` refuses a library that already has a `CMakeLists.txt`, and `update` requires one. A refused run reports the library and writes nothing.
+5. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
+6. **Preview and write.** Text is built in memory. A body with no matching declaration stops the run. Each file is then listed as create, overwrite, or unchanged, and each change is confirmed before it is written, as UTF-8. Declined files are left alone.
 
 Because errors from config and spec are gathered before anything is rendered, one run reports every problem.
 
@@ -36,9 +38,10 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 | Module | Responsibility |
 | --- | --- |
-| `cli.py` | Argument parsing, the four steps above, and exit codes |
+| `cli.py` | Argument parsing, the steps above, and exit codes |
 | `config.py` | Reads `code_engine.yaml` and returns settings plus errors |
 | `spec.py` | Turns raw spec bytes into a dict |
+| `mode.py` | Refuses a run whose mode doesn't fit whether the library already exists |
 | `validate.py` | Schema rules: required and unknown fields, duplicates, style and banner values |
 | `bodies.py` | Reads existing function bodies from a `.cpp`, using libclang's tokenizer |
 | `preview.py` | Plans each file as create, overwrite, or unchanged, and confirms each change |
@@ -67,7 +70,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 Planned work, tracked as issues in #3:
 
-- **Library modes** (#37, #38, #40): `create`, `update`, `extend`, and `delete`, each with a precondition checked before any write.
+- **Library modes** (#38, #40): `extend` and `delete`, each with a precondition checked before any write.
 - **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.
 - **`check`** (#43) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing.
 - **`fill`** (#45) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.

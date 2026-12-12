@@ -2,10 +2,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 FIXTURE = Path(__file__).parent / "fixtures" / "sensor_reader" / "spec.yaml"
 
 
 def run_generate(cwd: Path, spec: Path, out: Path):
+    if (out / "CMakeLists.txt").exists():
+        data = yaml.safe_load(spec.read_text())
+        data["mode"] = "update"
+        spec = cwd / "regenerate.yaml"
+        spec.write_text(yaml.safe_dump(data, sort_keys=False))
     return subprocess.run(
         [sys.executable, "-m", "code_engine", "generate", str(spec)],
         input="y\n" * 10,

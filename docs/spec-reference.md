@@ -1,6 +1,6 @@
 # Spec and config reference
 
-How to write a spec for `code_engine`, and how to set project defaults. Specs live in `docs/specs/<feature>.yaml`, one per branch. Each spec writes into a library (see [Libraries](#libraries)).
+How to write a spec for `code_engine`, and how to set project defaults. A spec is any YAML file you pass to the engine. Each spec writes into a library (see [Libraries](#libraries)).
 
 Some parts of this page describe behaviour that is planned but not built yet. Each one is marked **(planned)**, and the [status table](#status) lists what is built.
 
@@ -9,7 +9,7 @@ Some parts of this page describe behaviour that is planned but not built yet. Ea
 From inside the repo:
 
 ```
-code_engine generate docs/specs/<feature>.yaml
+code_engine generate <spec>.yaml
 ```
 
 Every path resolves from the repo root: the nearest folder containing `.git`. That covers the spec path you pass, the library `parent`, and `code_engine.yaml`. It does not depend on the directory you run the command from. (The spec path is read from the current directory today; resolving it from the repo root is planned.)
@@ -32,9 +32,9 @@ Spec and config files must be UTF-8. The engine reads the file's raw bytes and d
 library:                        # required: where the files go
   name: sensors                 # required: the library directory name and CMake target
   parent: src                   # required: relative to the repo root
-  mode: create                  # required (planned): create | update | extend | delete
 uses:                           # optional (planned): libraries this one links to, by name
   - legacy
+mode: create                    # optional: create (default) | update; extend and delete are not built yet
 namespace: engine::sensors      # required: wraps every generated declaration
 doc_style: qt                   # optional: overrides the project doc style
 banner:                         # optional: overrides the project banner
@@ -93,7 +93,8 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `library` with `name` and `parent`, output under `<repo root>/<parent>/<name>/` | built |
 | Bare file names, and `role` decides location (`public` in `include/`, otherwise at the root) | built |
 | `role` required, `public` or `private` | built |
-| `mode`: `create`, `update`, `extend`, `delete` | planned (#37, #38, #40) |
+| `mode`: `create` (default) and `update` | built (#37) |
+| `mode`: `extend`, `delete` | planned (#38, #40) |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
@@ -101,7 +102,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `check` | planned (#43) |
 | The effect of `standard` on the CMake target | built (#35) |
 
-Until the planned features are built, the engine rejects `mode` and `uses` as unknown fields.
+Until the planned features are built, the engine rejects `uses` as an unknown field, and refuses `extend` and `delete` as modes it does not build yet.
 
 ## Libraries
 
@@ -113,7 +114,7 @@ Inside a library:
 - A **private** file's header and source both go at the library root.
 - No subfolders beyond `include/`.
 
-Several specs can write into the same library, and the `mode` says what each run may change. Each mode has a precondition, and a run that breaks it writes nothing.
+Every generation writes `CMakeLists.txt` into the library, so that file marks a library as existing. `create` (the default) is refused when it is present, and the refusal names the library and says to use `mode: update`. `update` is refused when it is absent. A refused run writes nothing.
 
 ### Roles and locations
 
@@ -130,8 +131,8 @@ A public header is included from its source by its bare name, for example `#incl
 
 | Mode | Does | Refuses when |
 | --- | --- | --- |
-| `create` | writes a new library, including `CMakeLists.txt` | the library directory already exists |
-| `update` | overwrites the files the spec lists | the library doesn't exist |
+| `create` | writes a new library, including `CMakeLists.txt` | `CMakeLists.txt` already exists in the library |
+| `update` | overwrites the files the spec lists | `CMakeLists.txt` is missing from the library |
 | `extend` | adds the files the spec lists, and adds them to the existing `target_sources` file sets | the library doesn't exist, or a listed file already exists |
 | `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
 

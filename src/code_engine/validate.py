@@ -13,7 +13,8 @@ from code_engine.docstyle import STYLES, unknown_style_message
 STANDARDS = ("c++11", "c++14", "c++17", "c++20", "c++23")
 DEFAULT_STANDARD = "c++17"
 
-SPEC_FIELDS = {"library", "namespace", "doc_style", "banner", "standard", "files"}
+SPEC_FIELDS = {"library", "namespace", "mode", "doc_style", "banner", "standard", "files"}
+MODES = ("create", "update", "extend", "delete")
 SPEC_REQUIRED = {"library", "namespace", "files"}
 LIBRARY_FIELDS = {"name", "parent"}
 LIBRARY_REQUIRED = {"name", "parent"}
@@ -37,6 +38,8 @@ def validate_spec(spec: Any) -> list[str]:
     _fields(spec, "", SPEC_FIELDS, SPEC_REQUIRED, errors)
     if "library" in spec:
         errors += _library_errors(spec["library"], "library")
+    if spec.get("mode") is not None and spec["mode"] not in MODES:
+        errors.append(f"mode: must be one of {', '.join(MODES)}, got {spec['mode']!r}")
     if spec.get("doc_style") is not None and spec["doc_style"] not in STYLES:
         errors.append(unknown_style_message("doc_style", spec["doc_style"]))
     if "banner" in spec:
