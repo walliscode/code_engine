@@ -33,8 +33,6 @@ library:                        # required: where the files go
   name: sensors                 # required: the library directory name and CMake target
   parent: src                   # required: relative to the repo root
   mode: create                  # required (planned): create | update | extend | delete
-  cmake:                        # optional (planned): overrides code_engine.yaml for this library
-    minimum_version: "4.4"
 uses:                           # optional (planned): libraries this one links to, by name
   - legacy
 namespace: engine::sensors      # required: wraps every generated declaration
@@ -98,13 +96,12 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `mode`: `create`, `update`, `extend`, `delete` | planned (#37, #38, #40) |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
-| `cmake.minimum_version` (default 4.4) | planned (#36) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
 | `--force`, the change preview with removals and additions | planned (#41, #42) |
 | `check` | planned (#43) |
 | The effect of `standard` on the CMake target | built (#35) |
 
-Until the planned features are built, the engine rejects `mode`, `uses`, and `cmake` as unknown fields.
+Until the planned features are built, the engine rejects `mode` and `uses` as unknown fields.
 
 ## Libraries
 
@@ -162,8 +159,6 @@ banner:
   enabled: true
   char: "/"
   width: 48
-cmake:                           # planned: project default for library CMake output
-  minimum_version: "4.4"
 templates:
   header.hpp.j2: templates/my_header.hpp.j2
 ```

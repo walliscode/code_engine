@@ -16,7 +16,7 @@ Built so far:
 - Byte-identical output across runs, written as UTF-8
 - Library placement: output goes to `<repo root>/<parent>/<name>/`
 
-Planned, tracked as issues: the CMake output with `FILE_SET` and `CXX_STANDARD` (#35, #36); the modes `create`, `update`, `extend`, and `delete` (#37, #38, #40); duplicate refusal (#39); the change preview and `--force` (#41, #42); `check` (#43); library dependencies (#44); `fill` from existing headers (#45). The status table in [the spec reference](docs/spec-reference.md#status) lists each feature.
+Planned, tracked as issues: the modes `create`, `update`, `extend`, and `delete` (#37, #38, #40); duplicate refusal (#39); the change preview and `--force` (#41, #42); `check` (#43); library dependencies (#44); `fill` from existing headers (#45). The status table in [the spec reference](docs/spec-reference.md#status) lists each feature.
 
 The build is driven by issue #3, the feature spec.
 
