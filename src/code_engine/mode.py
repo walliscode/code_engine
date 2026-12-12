@@ -9,9 +9,8 @@ A run that passes its preconditions is refused as not built yet for extend and d
 
 from pathlib import Path
 
-CMAKE_FILE = "CMakeLists.txt"
+from code_engine.render import CMAKE_FILE
 BUILT_MODES = ("create", "update")
-MODES = ("create", "update", "extend", "delete")
 
 
 def mode_errors(

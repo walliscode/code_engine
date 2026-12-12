@@ -90,8 +90,8 @@ def test_update_refuses_a_missing_library_and_writes_nothing(tmp_path):
     assert not (tmp_path / "src").exists()
 
 
-@pytest.mark.parametrize("mode", ["extend", "delete"])
-def test_extend_and_delete_refuse_a_missing_library_and_write_nothing(tmp_path, mode):
+@pytest.mark.parametrize("mode", ["update", "extend", "delete"])
+def test_modes_that_need_a_library_refuse_a_missing_one_and_write_nothing(tmp_path, mode):
     result = generate(tmp_path, with_mode(mode))
 
     assert result.returncode == 1
@@ -99,14 +99,16 @@ def test_extend_and_delete_refuse_a_missing_library_and_write_nothing(tmp_path, 
     assert not (tmp_path / "src").exists()
 
 
-def test_create_refuses_a_library_directory_without_cmake_file(tmp_path):
+def test_create_refuses_a_library_directory_without_cmake_file_and_writes_nothing(tmp_path):
     (tmp_path / "src" / "sensors").mkdir(parents=True)
+    (tmp_path / "src" / "sensors" / "notes.txt").write_text("keep me\n")
+    before = library_bytes(tmp_path)
 
     result = generate(tmp_path, BASE)
 
     assert result.returncode == 1
     assert "already exists" in result.stderr
-    assert not (tmp_path / "src" / "sensors" / "CMakeLists.txt").exists()
+    assert library_bytes(tmp_path) == before
 
 
 def test_extend_refuses_when_a_file_it_would_add_already_exists(tmp_path):
