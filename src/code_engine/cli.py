@@ -38,13 +38,13 @@ def _apply(changes: list[Change], library_dir: Path) -> int:
             continue
         if confirm(change, sys.stdin, sys.stdout):
             target = library_dir / change.name
-            if change.action == "delete" and target.is_dir():
+            if change.action == "delete":
+                target.unlink()
+            elif change.action == "rmdir":
                 if any(target.iterdir()):
                     print(f"kept      {change.name}")
                 else:
                     target.rmdir()
-            elif change.action == "delete":
-                target.unlink()
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(change.content)

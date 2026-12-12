@@ -1,38 +1,10 @@
 import filecmp
-import subprocess
-import sys
-from pathlib import Path
 
 import yaml
 
-FIXTURES = Path(__file__).parent / "fixtures"
-BASE_SPEC = FIXTURES / "cmake" / "spec.yaml"
+from cli_helpers import FIXTURES, create_base, generate, library, library_bytes
+
 DELETE_SPEC = FIXTURES / "delete" / "spec.yaml"
-
-
-def generate(tmp_path: Path, spec: Path, answers: str = "y\n" * 10):
-    return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(spec)],
-        input=answers,
-        capture_output=True,
-        text=True,
-        cwd=tmp_path,
-    )
-
-
-def library(tmp_path: Path) -> Path:
-    return tmp_path / "out" / "sensors"
-
-
-def library_bytes(tmp_path: Path) -> dict:
-    if not library(tmp_path).exists():
-        return {}
-    return {path: path.read_bytes() for path in library(tmp_path).rglob("*") if path.is_file()}
-
-
-def create_base(tmp_path: Path):
-    result = generate(tmp_path, BASE_SPEC)
-    assert result.returncode == 0, result.stderr
 
 
 def test_delete_removes_listed_files_and_matches_golden_cmake(tmp_path):
@@ -103,3 +75,27 @@ def test_delete_does_not_need_a_namespace(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert not (library(tmp_path) / "mid.cpp").exists()
+
+
+def test_delete_reports_a_listed_file_that_is_not_on_disk_as_unchanged(tmp_path):
+    create_base(tmp_path)
+    (library(tmp_path) / "mid.cpp").unlink()
+
+    result = generate(tmp_path, DELETE_SPEC)
+
+    assert result.returncode == 0, result.stderr
+    assert "unchanged mid.cpp" in result.stdout
+    assert "delete    alpha.cpp" in result.stdout
+
+
+def test_delete_refuses_an_unreadable_cmakelists_and_writes_nothing(tmp_path):
+    create_base(tmp_path)
+    cmake = library(tmp_path) / "CMakeLists.txt"
+    cmake.write_bytes(b"\xff\xfe not utf-8")
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, DELETE_SPEC)
+
+    assert result.returncode == 1
+    assert "CMakeLists.txt: cannot be read" in result.stderr
+    assert library_bytes(tmp_path) == before

@@ -139,7 +139,7 @@ A public header is included from its source by its bare name, for example `#incl
 | `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
 | `delete-library` | removes the whole library directory, including hand-written files the spec doesn't name | the library doesn't exist |
 
-A refused run writes nothing and says which condition failed. No mode touches files the spec doesn't name, except `create`, which writes the whole library, and `delete-library`, which removes it. `create` and `update` regenerate `CMakeLists.txt` in full. `extend` and `delete` edit its existing file sets and leave the rest of the file unchanged.
+A listed file that is not on disk is shown as `unchanged`. A refused run writes nothing and says which condition failed. No mode touches files the spec doesn't name, except `create`, which writes the whole library, and `delete-library`, which removes it. `create` and `update` regenerate `CMakeLists.txt` in full. `extend` and `delete` edit its existing file sets and leave the rest of the file unchanged.
 
 A `delete` spec needs `library` and `files`. A `delete-library` spec needs only `library`. Neither needs `namespace`, since neither generates code.
 
