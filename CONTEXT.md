@@ -21,7 +21,7 @@ A file's visibility in its library: **public** (for consumers; its header goes i
 _Avoid_: Visibility, access level
 
 **Mode**:
-The setting in a spec that says what a run may change in its library: **create** (write a new library), **update** (overwrite listed files), **extend** (add listed files), or **delete** (remove listed files). Every run confirms its changes unless forced.
+The setting in a spec that says what a run may change in its library: **create** (write a new library), **update** (overwrite listed files), **extend** (add listed files), **delete** (remove listed files), or **delete-library** (remove the whole library directory, including files the spec does not name). Every run confirms its changes unless forced. Only `delete-library` touches files the spec does not name; see ADR 0008.
 _Avoid_: Action, operation
 
 **Skeleton**:

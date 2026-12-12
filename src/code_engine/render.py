@@ -74,7 +74,7 @@ def _output_path(file: dict, ext: str) -> str:
 def output_paths(spec: dict) -> list[str]:
     """Every path, relative to the library, that generating this spec writes."""
     paths = [CMAKE_FILE]
-    for file in spec["files"]:
+    for file in spec.get("files", []):
         paths += [_output_path(file, "hpp"), _output_path(file, "cpp")]
     return paths
 

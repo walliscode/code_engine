@@ -1,0 +1,10 @@
+library:
+  name: sensors
+  parent: out
+mode: delete
+namespace: engine::sensors
+files:
+  - name: mid
+    role: public
+  - name: alpha
+    role: private
