@@ -8,7 +8,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sensor_reader" / "spec.yaml"
 
 
 def run_generate(cwd: Path, spec: Path, out: Path):
-    if (out / "CMakeLists.txt").exists():
+    if out.is_dir():
         data = yaml.safe_load(spec.read_text())
         data["mode"] = "update"
         spec = cwd / "regenerate.yaml"
