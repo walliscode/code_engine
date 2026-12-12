@@ -10,7 +10,8 @@ A run that passes its preconditions is refused as not built yet for extend and d
 from pathlib import Path
 
 from code_engine.render import CMAKE_FILE
-BUILT_MODES = ("create", "update")
+
+WRITABLE_MODES = ("create", "update")
 
 
 def mode_errors(
@@ -29,6 +30,6 @@ def mode_errors(
         clashes = [path for path in added if (library_dir / path).exists()]
         if clashes:
             return [f"{spec_path}: {path} already exists in library {library_label}" for path in clashes]
-    if mode in BUILT_MODES:
+    if mode in WRITABLE_MODES:
         return []
     return [f"{spec_path}: mode {mode!r} is not built yet"]
