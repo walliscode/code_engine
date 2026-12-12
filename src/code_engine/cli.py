@@ -14,8 +14,9 @@ from code_engine.bodies import read_bodies
 from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
 from code_engine.mode import mode_errors
-from code_engine.preview import confirm, plan_changes
+from code_engine.preview import Change, confirm, plan_changes
 from code_engine.cmake_extend import extend_cmake
+from code_engine.delete_mode import plan_delete
 from code_engine.render import CMAKE_FILE, output_paths, render_feature
 from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
@@ -26,6 +27,25 @@ def _report(messages: list[str]) -> int:
     for message in messages:
         print(f"code_engine: {message}", file=sys.stderr)
     return 1
+
+
+def _apply(changes: list[Change], library_dir: Path) -> int:
+    """Print the preview, then confirm and apply each change on its own."""
+    for change in changes:
+        print(f"{change.action:9} {change.name}")
+    for change in changes:
+        if change.action == "unchanged":
+            continue
+        if confirm(change, sys.stdin, sys.stdout):
+            target = library_dir / change.name
+            if change.action == "delete":
+                target.unlink()
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(change.content)
+        else:
+            print(f"skipped   {change.name}")
+    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -75,6 +95,12 @@ def main(argv: list[str]) -> int:
     if errors:
         return _report(errors)
 
+    if spec.get("mode") == "delete":
+        changes, problems = plan_delete(spec, library_dir)
+        if problems:
+            return _report(problems)
+        return _apply(changes, library_dir)
+
     existing = {
         f"{file['name']}.cpp": read_bodies((library_dir / f"{file['name']}.cpp").read_bytes())
         for file in spec["files"]
@@ -93,15 +119,4 @@ def main(argv: list[str]) -> int:
             return _report(problems)
 
     changes = plan_changes(library_dir, outputs)
-    for change in changes:
-        print(f"{change.action:9} {change.name}")
-    for change in changes:
-        if change.action == "unchanged":
-            continue
-        if confirm(change, sys.stdin, sys.stdout):
-            target = library_dir / change.name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(change.content)
-        else:
-            print(f"skipped   {change.name}")
-    return 0
+    return _apply(changes, library_dir)

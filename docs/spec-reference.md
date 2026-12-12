@@ -34,7 +34,7 @@ library:                        # required: where the files go
   parent: src                   # required: relative to the repo root
 uses:                           # optional (planned): libraries this one links to, by name
   - legacy
-mode: create                    # optional: create (default) | update | extend; delete is not built yet
+mode: create                    # optional: create (default) | update | extend | delete
 namespace: engine::sensors      # required: wraps every generated declaration
 doc_style: qt                   # optional: overrides the project doc style
 banner:                         # optional: overrides the project banner
@@ -95,7 +95,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `role` required, `public` or `private` | built |
 | `mode`: `create` (default) and `update` | built (#37) |
 | `mode`: `create` (default), `update`, `extend` | built (#37, #38) |
-| `mode`: `delete` | preconditions built (#37); the mode itself planned (#40) |
+| `mode`: `delete` | built (#37, #40) |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
@@ -103,7 +103,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `check` | planned (#43) |
 | The effect of `standard` on the CMake target | built (#35) |
 
-Until the planned features are built, the engine rejects `uses` as an unknown field, and refuses `delete` as a mode it does not build yet.
+Until the planned features are built, the engine rejects `uses` as an unknown field.
 
 ## Libraries
 

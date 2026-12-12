@@ -4,6 +4,9 @@ Every line the engine does not own is kept as it is. A spec's entries go into th
 matching FILE_SET's FILES list, sorted. A FILE_SET that is missing is written in the
 layout the template uses. A run is refused when the target_sources block cannot be
 found, or when the spec's standard differs from the file's CXX_STANDARD.
+
+remove_cmake_entries is the inverse for delete: it drops the spec's entries from their
+FILE_SET's FILES list and leaves every other line as it is.
 """
 
 import re
@@ -32,6 +35,25 @@ def extend_cmake(spec: dict, existing: str) -> tuple[str, list[str]]:
     except ValueError as error:
         return existing, [f"{CMAKE_FILE}: {error}, so the spec's files cannot be added"]
     return "".join(lines), []
+
+
+def remove_cmake_entries(spec: dict, existing: str) -> tuple[str, list[str]]:
+    lines = existing.splitlines(keepends=True)
+    if _target_sources_block(lines) is None:
+        return existing, [f"{CMAKE_FILE}: no target_sources block found, so the spec's files cannot be removed"]
+    sets = cmake_sets(spec)
+    for key in ("public", "private", "sources"):
+        if sets[key]:
+            _remove_entries(lines, key, sets[key])
+    return "".join(lines), []
+
+
+def _remove_entries(lines: list[str], key: str, paths: list[str]) -> None:
+    block = _target_sources_block(lines)
+    found = _find_file_set(lines, block, SET_NAMES[key]) if block is not None else None
+    if found is not None:
+        start, end = found
+        lines[start:end] = [line for line in lines[start:end] if line.strip() not in paths]
 
 
 def _standard_in(lines: list[str]) -> str | None:
