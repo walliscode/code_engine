@@ -4,7 +4,6 @@ Rendering is pure: it reads templates and returns strings. It never touches
 the output directory, so a failure here leaves nothing half-written.
 """
 
-import re
 from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
@@ -80,9 +79,6 @@ def output_paths(spec: dict) -> list[str]:
     return paths
 
 
-CMAKE_SET_NAMES = {"library_public_headers": "public", "library_private_headers": "private", "SOURCES": "sources"}
-
-
 def cmake_sets(spec: dict) -> dict[str, list[str]]:
     files = spec["files"]
     return {
@@ -92,7 +88,7 @@ def cmake_sets(spec: dict) -> dict[str, list[str]]:
     }
 
 
-def _cxx_standard(spec: dict) -> str | None:
+def cxx_standard(spec: dict) -> str | None:
     return spec["standard"].removeprefix("c++") if spec.get("standard") else None
 
 
@@ -108,48 +104,7 @@ def _render_cmake(name: str, sets: dict[str, list[str]], cxx_standard: str | Non
 
 
 def _cmake_lists(spec: dict, config: ProjectConfig) -> str:
-    return _render_cmake(spec["library"]["name"], cmake_sets(spec), _cxx_standard(spec), config)
-
-
-def parse_cmake(text: str) -> dict:
-    """Read the file sets and CXX_STANDARD back out of a CMakeLists.txt this engine wrote."""
-    sets: dict[str, list[str]] = {"public": [], "private": [], "sources": []}
-    standard = None
-    current: str | None = None
-    in_files = False
-    for line in text.splitlines():
-        set_match = re.match(r"\s+FILE_SET (\S+)", line)
-        if set_match:
-            current = CMAKE_SET_NAMES.get(set_match.group(1))
-            in_files = False
-            continue
-        if line.strip() == "FILES":
-            in_files = current is not None
-            continue
-        if in_files and current is not None and line.startswith("      "):
-            sets[current].append(line.strip())
-            continue
-        in_files = False
-        standard_match = re.match(r"set_target_properties\(\S+ PROPERTIES CXX_STANDARD (\d+)\)", line)
-        if standard_match:
-            standard = standard_match.group(1)
-    return {"sets": sets, "standard": standard}
-
-
-def extend_cmake(spec: dict, config: ProjectConfig, existing: str) -> tuple[str, list[str]]:
-    """Merge this spec's files into an existing CMakeLists.txt.
-
-    Extend rewrites the file from the template, so it only proceeds when the existing file is exactly
-    what the template would write for its own parsed contents. A hand edit, or a template override
-    that changes the layout, is refused rather than dropped.
-    """
-    name = spec["library"]["name"]
-    old = parse_cmake(existing)
-    if _render_cmake(name, old["sets"], old["standard"], config) != existing:
-        return existing, [f"{CMAKE_FILE}: not written by code_engine, so it cannot be extended; regenerate it or edit it by hand"]
-    new = cmake_sets(spec)
-    merged = {key: sorted(set(old["sets"][key]) | set(new[key])) for key in new}
-    return _render_cmake(name, merged, _cxx_standard(spec) or old["standard"], config), []
+    return _render_cmake(spec["library"]["name"], cmake_sets(spec), cxx_standard(spec), config)
 
 
 def _member_view(

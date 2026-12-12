@@ -98,15 +98,46 @@ def test_extended_library_configures_with_cmake(tmp_path):
     assert configure.returncode == 0, configure.stderr + configure.stdout
 
 
-def test_extend_refuses_a_cmakelists_that_was_edited_by_hand_and_writes_nothing(tmp_path):
+def test_extend_keeps_hand_written_lines_and_adds_its_entries(tmp_path):
     create_base(tmp_path)
     cmake = library(tmp_path) / "CMakeLists.txt"
-    cmake.write_text(cmake.read_text() + "# hand-written\n")
+    text = cmake.read_text()
+    text = text.replace("target_include_directories", "# hand-written note\ntarget_include_directories")
+    text += "target_link_libraries(sensors PRIVATE m)\n"
+    cmake.write_text(text)
+
+    result = generate(tmp_path, EXTEND_SPEC)
+
+    assert result.returncode == 0, result.stderr
+    after = cmake.read_text()
+    assert "# hand-written note\n" in after
+    assert "target_link_libraries(sensors PRIVATE m)\n" in after
+    assert "      include/omega.hpp\n" in after
+    assert "      bravo.cpp\n" in after
+
+
+def test_extend_refuses_a_cmakelists_without_target_sources_and_writes_nothing(tmp_path):
+    create_base(tmp_path)
+    cmake = library(tmp_path) / "CMakeLists.txt"
+    cmake.write_text(cmake.read_text().replace("target_sources(", "# target_sources("))
     before = library_bytes(tmp_path)
 
     result = generate(tmp_path, EXTEND_SPEC)
 
     assert result.returncode == 1
-    assert "CMakeLists.txt" in result.stderr
-    assert "not written by code_engine" in result.stderr
+    assert "target_sources" in result.stderr
+    assert library_bytes(tmp_path) == before
+
+
+def test_extend_refuses_a_spec_standard_that_differs_from_the_file_and_writes_nothing(tmp_path):
+    create_base(tmp_path)
+    spec = yaml.safe_load(EXTEND_SPEC.read_text())
+    spec["standard"] = "c++17"
+    (tmp_path / "extend.yaml").write_text(yaml.safe_dump(spec, sort_keys=False))
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, tmp_path / "extend.yaml")
+
+    assert result.returncode == 1
+    assert "CXX_STANDARD" in result.stderr
     assert library_bytes(tmp_path) == before
