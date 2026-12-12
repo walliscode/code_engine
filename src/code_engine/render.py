@@ -79,16 +79,32 @@ def output_paths(spec: dict) -> list[str]:
     return paths
 
 
-def _cmake_lists(spec: dict, config: ProjectConfig) -> str:
+def cmake_sets(spec: dict) -> dict[str, list[str]]:
     files = spec["files"]
-    context = {
-        "name": spec["library"]["name"],
-        "public_headers": sorted(_output_path(f, "hpp") for f in files if f["role"] == "public"),
-        "private_headers": sorted(_output_path(f, "hpp") for f in files if f["role"] == "private"),
+    return {
+        "public": sorted(_output_path(f, "hpp") for f in files if f["role"] == "public"),
+        "private": sorted(_output_path(f, "hpp") for f in files if f["role"] == "private"),
         "sources": sorted(_output_path(f, "cpp") for f in files),
-        "cxx_standard": (spec["standard"].removeprefix("c++") if spec.get("standard") else None),
+    }
+
+
+def cxx_standard(spec: dict) -> str | None:
+    return spec["standard"].removeprefix("c++") if spec.get("standard") else None
+
+
+def _render_cmake(name: str, sets: dict[str, list[str]], cxx_standard: str | None, config: ProjectConfig) -> str:
+    context = {
+        "name": name,
+        "public_headers": sets["public"],
+        "private_headers": sets["private"],
+        "sources": sets["sources"],
+        "cxx_standard": cxx_standard,
     }
     return _template("CMakeLists.txt.j2", config.template_overrides).render(context)
+
+
+def _cmake_lists(spec: dict, config: ProjectConfig) -> str:
+    return _render_cmake(spec["library"]["name"], cmake_sets(spec), cxx_standard(spec), config)
 
 
 def _member_view(

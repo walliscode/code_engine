@@ -15,7 +15,8 @@ from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
 from code_engine.mode import mode_errors
 from code_engine.preview import confirm, plan_changes
-from code_engine.render import output_paths, render_feature
+from code_engine.cmake_extend import extend_cmake
+from code_engine.render import CMAKE_FILE, output_paths, render_feature
 from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
 
@@ -86,6 +87,10 @@ def main(argv: list[str]) -> int:
         return 1
     if problems:
         return _report(problems)
+    if spec.get("mode") == "extend":
+        outputs[CMAKE_FILE], problems = extend_cmake(spec, (library_dir / CMAKE_FILE).read_text(encoding="utf-8"))
+        if problems:
+            return _report(problems)
 
     changes = plan_changes(library_dir, outputs)
     for change in changes:

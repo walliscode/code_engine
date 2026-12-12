@@ -4,14 +4,14 @@ Preconditions, checked before anything is written:
 - create refuses a library that already exists (its CMakeLists.txt is present)
 - update, extend, and delete refuse a library that is missing (no CMakeLists.txt)
 - extend refuses when a file it would add already exists
-A run that passes its preconditions is refused as not built yet for extend and delete.
+A run that passes its preconditions is refused as not built yet for delete.
 """
 
 from pathlib import Path
 
 from code_engine.render import CMAKE_FILE
 
-WRITABLE_MODES = ("create", "update")
+WRITABLE_MODES = ("create", "update", "extend")
 
 
 def mode_errors(

@@ -137,15 +137,14 @@ def test_extend_refuses_when_a_file_it_would_add_already_exists(tmp_path):
     assert library_bytes(tmp_path) == before
 
 
-def test_extend_on_a_library_with_no_clashing_files_is_not_built_yet(tmp_path):
+def test_extend_on_a_library_with_no_clashing_files_is_allowed(tmp_path):
     assert generate(tmp_path, BASE).returncode == 0
     extra = with_mode("extend")
     extra["files"][0]["name"] = "sensor_bus"
 
     result = generate(tmp_path, extra, name="extend.yaml")
 
-    assert result.returncode == 1
-    assert "mode 'extend' is not built yet" in result.stderr
+    assert result.returncode == 0, result.stderr
 
 
 def test_delete_on_an_existing_library_is_not_built_yet(tmp_path):

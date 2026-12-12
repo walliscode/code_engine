@@ -1,0 +1,20 @@
+library:
+  name: sensors
+  parent: out
+mode: extend
+namespace: engine::sensors
+files:
+  - name: bravo
+    role: private
+    classes:
+      - name: Bravo
+        members:
+          - name: go
+            returns: void
+  - name: omega
+    role: public
+    classes:
+      - name: Omega
+        members:
+          - name: step
+            returns: void
