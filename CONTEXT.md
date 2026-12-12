@@ -5,7 +5,7 @@ A deterministic generator that turns an agreed YAML spec into C++ skeletons (hea
 ## Language
 
 **Spec**:
-A YAML file describing one small unit of work: a namespace, the files it produces, and the classes, members, and free functions in each. Lives at `docs/specs/<feature>.yaml`.
+A YAML file describing one small unit of work: a namespace, the files it produces, and the classes, members, and free functions in each. Any YAML file passed to the engine.
 _Avoid_: Schema, contract, design doc
 
 **Library**:
