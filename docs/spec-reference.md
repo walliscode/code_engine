@@ -16,7 +16,7 @@ Every path resolves from the repo root: the nearest folder containing `.git`. Th
 
 The spec's `library` block sets where the files go: `<repo root>/<parent>/<name>/`.
 
-The engine lists every file it would create or overwrite, then asks about each one: `Apply create sensor_reader.hpp? [y/N]` for a new file, or `Apply overwrite sensor_reader.hpp? [y/N]` for an existing one. Only `y` writes the file. Anything else, including an empty answer, skips it. Files whose content is already correct are listed as unchanged and not asked about. `--force` (planned) applies every change without asking.
+The engine lists every file it would create or overwrite, then asks about each one: `Apply create sensor_reader.hpp? [y/N]` for a new file, or `Apply overwrite sensor_reader.hpp? [y/N]` for an existing one. Only `y` writes the file. Anything else, including an empty answer, skips it. Files whose content is already correct are listed as unchanged and not asked about. `--force` applies every change without asking.
 
 The engine finds `code_engine.yaml` by walking up from the current directory to the nearest `.git`. If there isn't one, it uses the current directory.
 
@@ -100,7 +100,8 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
-| `--force`, the change preview with removals and additions | planned (#41, #42) |
+| `--force`, the change preview with removals and additions | built (#41, #42) |
+| `--signature-change`, which deletes bodies whose signature changed | built (#42) |
 | `check` | planned (#43) |
 | The effect of `standard` on the CMake target | built (#35) |
 
@@ -193,6 +194,14 @@ Sample SensorReader::read(std::uint32_t timeout_ms) {
 Write the code between the braces. On the next `generate`, the engine keeps it. A body is matched to its function by the class, the name, and the parameter types, so renaming a parameter keeps the body, and changing a type does not.
 
 If a body has code but no declaration in the spec matches it, `generate` stops, lists the orphaned body, and writes nothing. Move the code or remove it, then regenerate. Empty orphaned bodies are removed silently.
+
+**Signature changes.** When a declaration keeps its class and name but changes its parameter types, its old body is orphaned under its old key. If the spec still declares a function with that class and name, the body is a signature change rather than a stop:
+
+- Normal mode lists the body under the file's `overwrite` item, with the key and the code, before any prompt. Answering `y` deletes it along with the rest of the file's changes. Answering anything else keeps the file as it was.
+- `--signature-change` deletes such bodies without asking. It also writes that file's header and source without asking, so the header and source agree. Other files still prompt.
+- `--force` applies every change without asking, including these deletions.
+
+An orphan whose class and name match no declaration still stops generation, even with `--signature-change`.
 
 Other rules:
 

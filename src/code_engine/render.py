@@ -12,7 +12,7 @@ from code_engine.config import ProjectConfig
 from code_engine.errors import SettingsError
 from code_engine.validate import DEFAULT_STANDARD
 from code_engine.validate import banner_errors
-from code_engine.bodies import body_key, chosen_body, has_conflict
+from code_engine.bodies import body_key, chosen_body, has_conflict, key_name
 from code_engine.docstyle import comment, resolve_style
 
 _env = Environment(
@@ -136,12 +136,14 @@ def render_feature(
     spec: dict,
     config: ProjectConfig,
     existing_bodies: dict[str, dict[str, list[str]]] | None = None,
-) -> tuple[dict[str, str], list[str]]:
+) -> tuple[dict[str, str], list[str], dict[str, list[tuple[str, str]]]]:
     """Render every file in the spec.
 
-    Returns the output content by path relative to the library, and the problems that stop the run. `existing_bodies`
-    maps each output `.cpp` name to the bodies already in it, so their code is kept. A body with code
-    that no declaration in the spec claims is an orphan, reported rather than discarded.
+    Returns the output content by path relative to the library, the problems that stop the run, and the bodies
+    that the run would delete, by `.cpp` name. `existing_bodies` maps each output `.cpp` name to the bodies
+    already in it, so their code is kept. A body with code that no declaration claims is an orphan. If a declaration
+    with the same class and name is still in the spec, the body is removed with its old signature (returned, so the
+    caller can show or confirm it). Any other orphan is reported as a problem rather than discarded.
 
     Expects a spec that has already passed validate_spec.
     """
@@ -150,17 +152,24 @@ def render_feature(
     banner = _banner(spec, config)
     outputs = {}
     problems: list[str] = []
+    removed: dict[str, list[tuple[str, str]]] = {}
     for file in spec["files"]:
         cpp_name = f"{file['name']}.cpp"
         bodies = existing_bodies.get(cpp_name, {})
         used: set[str] = set()
         classes = [_class_view(cls, style, bodies, used) for cls in file.get("classes", [])]
         functions = [_member_view(fn, style, "", None, bodies, used) for fn in file.get("functions", [])]
-        problems += [
-            f"{cpp_name}: body for {key} has no matching declaration in the spec; move or remove it, then regenerate"
-            for key, texts in bodies.items()
-            if key not in used and chosen_body(texts)
-        ]
+        declared = {key_name(body_key(cls["name"], m["name"], [])) for cls in file.get("classes", []) for m in cls.get("members", [])}
+        declared |= {key_name(body_key(None, fn["name"], [])) for fn in file.get("functions", [])}
+        for key, texts in bodies.items():
+            if key in used or not chosen_body(texts):
+                continue
+            if key.endswith(")") and key_name(key) in declared:
+                removed.setdefault(cpp_name, []).append((key, chosen_body(texts)))
+            else:
+                problems.append(
+                    f"{cpp_name}: body for {key} has no matching declaration in the spec; move or remove it, then regenerate"
+                )
         problems += [
             f"{cpp_name}: more than one body with code for {key}; keep one, then regenerate"
             for key, texts in bodies.items()
@@ -178,4 +187,4 @@ def render_feature(
             }
             outputs[_output_path(file, ext)] = _template(template, config.template_overrides).render(context)
     outputs[CMAKE_FILE] = _cmake_lists(spec, config)
-    return outputs, problems
+    return outputs, problems, removed

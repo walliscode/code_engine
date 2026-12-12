@@ -1,8 +1,4 @@
-import subprocess
-import sys
-from pathlib import Path
-
-from cli_helpers import BASE_SPEC, FIXTURES, create_base, generate
+from cli_helpers import FIXTURES, create_base, generate
 
 EXTEND_SPEC = FIXTURES / "extend" / "spec.yaml"
 GOLDEN = FIXTURES / "preview" / "expected_extend.txt"

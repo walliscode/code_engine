@@ -27,6 +27,11 @@ def body_key(class_name: str | None, name: str, param_types: list[str]) -> str:
     return f"{prefix}{name}({types})"
 
 
+def key_name(key: str) -> str:
+    """The key without its parameter list, e.g. `SensorReader::read` for `SensorReader::read(std::uint32_t)`."""
+    return key.split("(", 1)[0]
+
+
 def read_bodies(source: bytes) -> dict[str, list[str]]:
     """Map each function's body key to its body texts, in the order they appear.
 
