@@ -94,7 +94,7 @@ The file block names the file with `@file`, for example `@file sensor_reader.hpp
 | Bare file names, and `role` decides location (`public` in `include/`, otherwise at the root) | built |
 | `role` required, `public` or `private` | built |
 | `mode`: `create` (default) and `update` | built (#37) |
-| `mode`: `extend`, `delete` | planned (#38, #40) |
+| `mode`: `extend`, `delete` | preconditions built (#37); the modes themselves planned (#38, #40) |
 | `uses`: libraries this one links to | planned (#44) |
 | `CMakeLists.txt` with `FILE_SET library_public_headers`, `library_private_headers` and `SOURCES` | built (#35) |
 | `fill_from`, which fills a class from an existing header | planned (#45) |
@@ -114,7 +114,7 @@ Inside a library:
 - A **private** file's header and source both go at the library root.
 - No subfolders beyond `include/`.
 
-Every generation writes `CMakeLists.txt` into the library, so that file marks a library as existing. `create` (the default) is refused when it is present, and the refusal names the library and says to use `mode: update`. `update` is refused when it is absent. A refused run writes nothing.
+A library exists when its `CMakeLists.txt` exists. `create` (the default) is refused when that file exists, and the refusal names the library and says to use `mode: update`. `update`, `extend`, and `delete` are refused when that file is missing. A directory without a `CMakeLists.txt` is not a library. `extend` is also refused when a file it would add already exists, and the refusal names the path. A refused run writes nothing.
 
 ### Roles and locations
 
@@ -131,8 +131,8 @@ A public header is included from its source by its bare name, for example `#incl
 
 | Mode | Does | Refuses when |
 | --- | --- | --- |
-| `create` | writes a new library, including `CMakeLists.txt` | `CMakeLists.txt` already exists in the library |
-| `update` | overwrites the files the spec lists | `CMakeLists.txt` is missing from the library |
+| `create` | writes a new library, including `CMakeLists.txt` | the library's `CMakeLists.txt` already exists |
+| `update` | overwrites the files the spec lists | the library's `CMakeLists.txt` is missing |
 | `extend` | adds the files the spec lists, and adds them to the existing `target_sources` file sets | the library doesn't exist, or a listed file already exists |
 | `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
 

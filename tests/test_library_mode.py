@@ -90,13 +90,71 @@ def test_update_refuses_a_missing_library_and_writes_nothing(tmp_path):
     assert not (tmp_path / "src").exists()
 
 
-@pytest.mark.parametrize("mode", ["extend", "delete"])
-def test_modes_that_are_not_built_yet_are_refused(tmp_path, mode):
+@pytest.mark.parametrize("mode", ["update", "extend", "delete"])
+def test_modes_that_need_a_library_refuse_a_missing_one_and_write_nothing(tmp_path, mode):
     result = generate(tmp_path, with_mode(mode))
 
     assert result.returncode == 1
-    assert f"mode {mode!r} is not built yet" in result.stderr
+    assert "does not exist" in result.stderr
     assert not (tmp_path / "src").exists()
+
+
+def test_create_ignores_a_directory_without_a_cmake_file(tmp_path):
+    (tmp_path / "src" / "sensors").mkdir(parents=True)
+    (tmp_path / "src" / "sensors" / "notes.txt").write_text("not a library\n")
+
+    result = generate(tmp_path, BASE)
+
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "src" / "sensors" / "CMakeLists.txt").exists()
+
+
+def test_update_refuses_a_directory_without_a_cmake_file_and_writes_nothing(tmp_path):
+    (tmp_path / "src" / "sensors").mkdir(parents=True)
+    (tmp_path / "src" / "sensors" / "notes.txt").write_text("not a library\n")
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, with_mode("update"))
+
+    assert result.returncode == 1
+    assert "does not exist" in result.stderr
+    assert library_bytes(tmp_path) == before
+
+
+def test_extend_refuses_when_a_file_it_would_add_already_exists(tmp_path):
+    assert generate(tmp_path, BASE).returncode == 0
+    extra = with_mode("extend")
+    extra["files"][0]["name"] = "sensor_bus"
+    (tmp_path / "src" / "sensors" / "include").mkdir(exist_ok=True)
+    (tmp_path / "src" / "sensors" / "include" / "sensor_bus.hpp").write_text("// hand-written\n")
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, extra, name="extend.yaml")
+
+    assert result.returncode == 1
+    assert "include/sensor_bus.hpp" in result.stderr
+    assert "already exists" in result.stderr
+    assert library_bytes(tmp_path) == before
+
+
+def test_extend_on_a_library_with_no_clashing_files_is_not_built_yet(tmp_path):
+    assert generate(tmp_path, BASE).returncode == 0
+    extra = with_mode("extend")
+    extra["files"][0]["name"] = "sensor_bus"
+
+    result = generate(tmp_path, extra, name="extend.yaml")
+
+    assert result.returncode == 1
+    assert "mode 'extend' is not built yet" in result.stderr
+
+
+def test_delete_on_an_existing_library_is_not_built_yet(tmp_path):
+    assert generate(tmp_path, BASE).returncode == 0
+
+    result = generate(tmp_path, with_mode("delete"), name="delete.yaml")
+
+    assert result.returncode == 1
+    assert "mode 'delete' is not built yet" in result.stderr
 
 
 def test_unknown_mode_reports_its_location(tmp_path):

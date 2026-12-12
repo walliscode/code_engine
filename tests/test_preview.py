@@ -31,7 +31,7 @@ def changed_spec() -> dict:
 def test_first_run_previews_each_file_as_create_and_writes_on_yes(tmp_path):
     out = tmp_path / "out" / "sensor_reader"
 
-    result = generate(tmp_path, BASE, out, "y\ny\n")
+    result = generate(tmp_path, BASE, out, "y\ny\ny\n")
 
     assert result.returncode == 0, result.stderr
     assert "create    sensor_reader.hpp" in result.stdout
@@ -51,7 +51,7 @@ def test_no_answers_writes_nothing(tmp_path):
 
 def test_declining_an_overwrite_leaves_that_file_untouched(tmp_path):
     out = tmp_path / "out" / "sensor_reader"
-    assert generate(tmp_path, BASE, out, "y\ny\n").returncode == 0
+    assert generate(tmp_path, BASE, out, "y\ny\ny\n").returncode == 0
     cpp_before = (out / "sensor_reader.cpp").read_bytes()
 
     result = generate(tmp_path, changed_spec(), out, "y\nn\n")

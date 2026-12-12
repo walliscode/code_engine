@@ -15,7 +15,7 @@ from code_engine.config import find_repo_root, load_project_config
 from code_engine.errors import SettingsError
 from code_engine.mode import mode_errors
 from code_engine.preview import confirm, plan_changes
-from code_engine.render import render_feature
+from code_engine.render import output_paths, render_feature
 from code_engine.spec import load_spec
 from code_engine.validate import validate_spec
 
@@ -65,7 +65,11 @@ def main(argv: list[str]) -> int:
         return _report(errors)
     library_dir = root / spec["library"]["parent"] / spec["library"]["name"]
     errors += mode_errors(
-        spec.get("mode", "create"), library_dir, str(library_dir.relative_to(root)), args.spec
+        spec.get("mode", "create"),
+        library_dir,
+        str(library_dir.relative_to(root)),
+        args.spec,
+        output_paths(spec),
     )
     if errors:
         return _report(errors)

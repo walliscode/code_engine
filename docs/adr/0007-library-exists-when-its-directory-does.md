@@ -1,0 +1,3 @@
+# A library exists when its directory exists
+
+A library is a directory (ADR 0006), and each mode's preconditions decide whether a run may write into it. We check existence by the directory alone, not by a file the engine writes, such as `CMakeLists.txt`. A hand-made or half-written directory then counts as existing, so `create` refuses it and `update` accepts it. We chose this over the file check because it is the simplest rule to state and to test, and a directory that someone has started is not safe to create over. The cost is that a stray empty directory blocks `create` until someone removes it or switches to `update`.
