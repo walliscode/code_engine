@@ -96,3 +96,17 @@ def test_extended_library_configures_with_cmake(tmp_path):
     configure = subprocess.run([CMAKE, "-S", str(harness), "-B", str(tmp_path / "build")], capture_output=True, text=True)
 
     assert configure.returncode == 0, configure.stderr + configure.stdout
+
+
+def test_extend_refuses_a_cmakelists_that_was_edited_by_hand_and_writes_nothing(tmp_path):
+    create_base(tmp_path)
+    cmake = library(tmp_path) / "CMakeLists.txt"
+    cmake.write_text(cmake.read_text() + "# hand-written\n")
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, EXTEND_SPEC)
+
+    assert result.returncode == 1
+    assert "CMakeLists.txt" in result.stderr
+    assert "not written by code_engine" in result.stderr
+    assert library_bytes(tmp_path) == before

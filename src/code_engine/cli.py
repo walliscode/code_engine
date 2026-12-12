@@ -87,7 +87,11 @@ def main(argv: list[str]) -> int:
     if problems:
         return _report(problems)
     if spec.get("mode") == "extend":
-        outputs[CMAKE_FILE] = extend_cmake(spec, config, (library_dir / CMAKE_FILE).read_text(encoding="utf-8"))
+        outputs[CMAKE_FILE], problems = extend_cmake(
+            spec, config, (library_dir / CMAKE_FILE).read_text(encoding="utf-8")
+        )
+        if problems:
+            return _report(problems)
 
     changes = plan_changes(library_dir, outputs)
     for change in changes:

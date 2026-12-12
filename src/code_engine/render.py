@@ -136,12 +136,20 @@ def parse_cmake(text: str) -> dict:
     return {"sets": sets, "standard": standard}
 
 
-def extend_cmake(spec: dict, config: ProjectConfig, existing: str) -> str:
-    """Merge this spec's files into an existing CMakeLists.txt. Entries stay sorted; a spec's standard overrides."""
+def extend_cmake(spec: dict, config: ProjectConfig, existing: str) -> tuple[str, list[str]]:
+    """Merge this spec's files into an existing CMakeLists.txt.
+
+    Extend rewrites the file from the template, so it only proceeds when the existing file is exactly
+    what the template would write for its own parsed contents. A hand edit, or a template override
+    that changes the layout, is refused rather than dropped.
+    """
+    name = spec["library"]["name"]
     old = parse_cmake(existing)
+    if _render_cmake(name, old["sets"], old["standard"], config) != existing:
+        return existing, [f"{CMAKE_FILE}: not written by code_engine, so it cannot be extended; regenerate it or edit it by hand"]
     new = cmake_sets(spec)
     merged = {key: sorted(set(old["sets"][key]) | set(new[key])) for key in new}
-    return _render_cmake(spec["library"]["name"], merged, _cxx_standard(spec) or old["standard"], config)
+    return _render_cmake(name, merged, _cxx_standard(spec) or old["standard"], config), []
 
 
 def _member_view(
