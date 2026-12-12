@@ -28,7 +28,7 @@ flowchart TD
 1. **Config.** `code_engine.yaml` is found at the repo root (the nearest `.git`). Its problems are collected, not raised. Every path in a run, including the spec path and the library `parent`, resolves from that root.
 2. **Spec.** The file is read once as bytes, decoded as UTF-8, and parsed as YAML.
 3. **Validate.** The parsed data is checked against the schema. Every problem is collected, with its location.
-4. **Mode.** `create` refuses a library whose `CMakeLists.txt` exists, and `update`, `extend`, and `delete` require one. `extend` also refuses a file it would add that already exists. A refused run reports the library and writes nothing.
+4. **Mode.** `create` refuses a library whose `CMakeLists.txt` exists, and `update`, `extend`, and `delete` require one. `extend` also refuses a file it would add that already exists. A refused run reports the library and writes nothing. For `extend`, the existing `CMakeLists.txt` is parsed and merged with the spec's files before it is written.
 5. **Bodies.** Existing `.cpp` files are read for their function bodies, so the code people wrote is kept.
 6. **Preview and write.** Text is built in memory. A body with no matching declaration stops the run. Each file is then listed as create, overwrite, or unchanged, and each change is confirmed before it is written, as UTF-8. Declined files are left alone.
 
@@ -70,7 +70,7 @@ Because errors from config and spec are gathered before anything is rendered, on
 
 Planned work, tracked as issues in #3:
 
-- **Library modes** (#38, #40): the `extend` and `delete` behaviour. Their preconditions are built (#37).
+- **Library mode delete** (#40): the `delete` behaviour. Its preconditions are built (#37).
 - **Dependencies** (#44): a spec's `uses` list, checked against the project and linked in CMake.
 - **`check`** (#43) will reuse the same pipeline: render in memory, then compare with the files on disk, without writing.
 - **`fill`** (#45) will add a libclang-based reader (ADR 0004) that runs in the opposite direction, from headers to spec.
