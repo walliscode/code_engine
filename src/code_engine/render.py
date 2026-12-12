@@ -159,16 +159,22 @@ def render_feature(
         used: set[str] = set()
         classes = [_class_view(cls, style, bodies, used) for cls in file.get("classes", [])]
         functions = [_member_view(fn, style, "", None, bodies, used) for fn in file.get("functions", [])]
-        declared = {key_name(body_key(cls["name"], m["name"], [])) for cls in file.get("classes", []) for m in cls.get("members", [])}
+        declared = {
+            key_name(body_key(cls["name"], m["name"], []))
+            for cls in file.get("classes", [])
+            for m in cls.get("members", [])
+        }
         declared |= {key_name(body_key(None, fn["name"], [])) for fn in file.get("functions", [])}
         for key, texts in bodies.items():
-            if key in used or not chosen_body(texts):
+            code = chosen_body(texts)
+            if key in used or not code:
                 continue
             if key.endswith(")") and key_name(key) in declared:
-                removed.setdefault(cpp_name, []).append((key, chosen_body(texts)))
+                removed.setdefault(cpp_name, []).append((key, code))
             else:
                 problems.append(
-                    f"{cpp_name}: body for {key} has no matching declaration in the spec; move or remove it, then regenerate"
+                    f"{cpp_name}: body for {key} has no matching declaration in the spec; "
+                    "move or remove it, then regenerate"
                 )
         problems += [
             f"{cpp_name}: more than one body with code for {key}; keep one, then regenerate"

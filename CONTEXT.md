@@ -41,7 +41,7 @@ The class, name, and parameter types of a function, e.g. `SensorReader::read(std
 _Avoid_: Signature id
 
 **Orphaned body**:
-A body with code whose key no longer matches any declaration in the spec. Generation refuses until it is moved or removed.
+A body with code whose key no longer matches any declaration in the spec. Generation refuses until it is moved or removed, unless it is a signature change (see **Signature-change mode**).
 
 **Overwrite**:
 Regeneration replacing a declaration in a skeleton with the spec's version. Declarations are never preserved from a hand edit.
@@ -60,7 +60,7 @@ A generation mode that applies every change in the preview without asking.
 _Avoid_: Yes mode, non-interactive
 
 **Signature-change mode**:
-A dedicated mode that deletes the body of any declaration whose signature changed, without asking.
+A body whose class and name still match a declaration, but whose parameter types changed. The old body is listed in the preview and deleted only when confirmed. The `--signature-change` flag deletes it without asking, along with that file's header and source. See ADR 0009.
 _Avoid_: Body reset
 
 **Reverse generation**:

@@ -1,0 +1,5 @@
+# A changed signature deletes its body only after the body is previewed and confirmed
+
+Amends ADR 0003. A body whose class and name still match a declaration, but whose parameter types changed, is no longer always an orphan that stops generation. The engine lists it under the file's overwrite item, with its key and code, before any prompt. A normal run deletes it only if that item is confirmed. `--signature-change` approves the header and source of that file without asking, so they agree. `--force` approves every change.
+
+We chose this over keeping ADR 0003's rule that only the dedicated mode deletes a body, because the old rule forced a two-step edit for every signature change: first clear the body by hand or with a flag, then regenerate. Showing the body before it is deleted keeps the trade-off visible. A body whose class and name match no declaration still stops generation, because it may be code the author meant to keep. Bodies with a trailing qualifier such as `const` are never treated as signature changes, because the spec cannot express qualifiers yet.

@@ -42,11 +42,16 @@ def _apply(changes: list[Change], library_dir: Path, force: bool = False, signat
             print(f"  body to delete: {key}")
             for line in body.strip("\n").splitlines():
                 print(f"  {line}")
-    signature_files = {Path(change.name).stem for change in changes if change.removed_bodies}
+    signature_names = {
+        name
+        for change in changes
+        if change.removed_bodies
+        for name in (change.name, f"{change.name[:-len('.cpp')]}.hpp", f"include/{change.name[:-len('.cpp')]}.hpp")
+    }
     for change in changes:
         if change.action == "unchanged":
             continue
-        approved = force or (signature_change and Path(change.name).stem in signature_files)
+        approved = force or (signature_change and change.name in signature_names)
         if approved or confirm(change, sys.stdin, sys.stdout):
             _write(change, library_dir)
         else:

@@ -1,0 +1,10 @@
+delete    include/mid.hpp
+delete    mid.cpp
+delete    alpha.hpp
+delete    alpha.cpp
+overwrite CMakeLists.txt
+Apply delete include/mid.hpp? [y/N] skipped   include/mid.hpp
+Apply delete mid.cpp? [y/N] skipped   mid.cpp
+Apply delete alpha.hpp? [y/N] skipped   alpha.hpp
+Apply delete alpha.cpp? [y/N] skipped   alpha.cpp
+Apply overwrite CMakeLists.txt? [y/N] skipped   CMakeLists.txt

@@ -22,6 +22,8 @@ flowchart TD
     K --> I
     I --> L{Orphaned bodies?}
     L -- Yes --> H
+    L -- Signature change --> M[Preview the body to delete, confirm or apply with a flag]
+    M --> J
     L -- No --> J[Write files as UTF-8]
 ```
 
@@ -45,8 +47,8 @@ Because errors from config and spec are gathered before anything is rendered, on
 | `mode.py` | Checks each mode's preconditions against the library's `CMakeLists.txt` before any write |
 | `validate.py` | Schema rules: required and unknown fields, duplicates, style and banner values |
 | `bodies.py` | Reads existing function bodies from a `.cpp`, using libclang's tokenizer |
-| `preview.py` | Plans each file as create, overwrite, or unchanged, and confirms each change |
-| `render.py` | Builds the template context, fills in kept bodies, reports orphans, and renders `CMakeLists.txt` |
+| `preview.py` | Plans each file as create, overwrite, or unchanged, carries the bodies a run would delete, and confirms each change |
+| `render.py` | Builds the template context, fills in kept bodies, separates signature-change removals from orphans, and renders `CMakeLists.txt` |
 | `docstyle.py` | Comment delimiters for the four Doxygen styles, and style resolution |
 | `errors.py` | `SettingsError`, the base for problems found at render time |
 | `templates/` | Jinja2 templates for the header and source files |
