@@ -76,3 +76,16 @@ def test_delete_refuses_a_missing_library_and_writes_nothing(tmp_path):
     assert result.returncode == 1
     assert "does not exist" in result.stderr
     assert not (tmp_path / "out").exists()
+
+
+def test_delete_refuses_a_cmakelists_without_target_sources_and_writes_nothing(tmp_path):
+    create_base(tmp_path)
+    cmake = library(tmp_path) / "CMakeLists.txt"
+    cmake.write_text(cmake.read_text().replace("target_sources(", "# target_sources("))
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, DELETE_SPEC)
+
+    assert result.returncode == 1
+    assert "target_sources" in result.stderr
+    assert library_bytes(tmp_path) == before
