@@ -1,0 +1,3 @@
+# A library exists when its CMakeLists.txt exists
+
+A library is a directory with one CMake target (ADR 0006), and every generation writes `CMakeLists.txt` into it. Each mode's preconditions decide whether a run may write into a library, so the engine needs one test for existence. We check for `CMakeLists.txt` directly, not for the directory. That is the file that makes the directory a CMake library, so the check matches what the user means by "a library already exists". A directory with other files but no `CMakeLists.txt` is not a library, so `create` may write into it. The cost is that a half-written library whose `CMakeLists.txt` was never written counts as not existing, so `create` can overwrite files in it.

@@ -13,7 +13,7 @@ HEADER_ONLY_CHANGE = "Sample SensorReader::read(std::uint32_t timeout_ms) {"
 
 
 def generate(cwd: Path, spec: dict, out: Path):
-    if out.is_dir():
+    if (out / "CMakeLists.txt").exists():
         spec = {**spec, "mode": "update"}
     path = cwd / "spec.yaml"
     path.write_text(yaml.safe_dump(spec, sort_keys=False))

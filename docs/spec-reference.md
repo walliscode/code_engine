@@ -114,7 +114,7 @@ Inside a library:
 - A **private** file's header and source both go at the library root.
 - No subfolders beyond `include/`.
 
-A library exists when its directory exists. `create` (the default) is refused when the directory exists, and the refusal names the library and says to use `mode: update`. `update`, `extend`, and `delete` are refused when the directory is missing. `extend` is also refused when a file it would add already exists, and the refusal names the path. A refused run writes nothing.
+A library exists when its `CMakeLists.txt` exists. `create` (the default) is refused when that file exists, and the refusal names the library and says to use `mode: update`. `update`, `extend`, and `delete` are refused when that file is missing. A directory without a `CMakeLists.txt` is not a library. `extend` is also refused when a file it would add already exists, and the refusal names the path. A refused run writes nothing.
 
 ### Roles and locations
 
@@ -131,8 +131,8 @@ A public header is included from its source by its bare name, for example `#incl
 
 | Mode | Does | Refuses when |
 | --- | --- | --- |
-| `create` | writes a new library, including `CMakeLists.txt` | the library directory already exists |
-| `update` | overwrites the files the spec lists | the library directory is missing |
+| `create` | writes a new library, including `CMakeLists.txt` | the library's `CMakeLists.txt` already exists |
+| `update` | overwrites the files the spec lists | the library's `CMakeLists.txt` is missing |
 | `extend` | adds the files the spec lists, and adds them to the existing `target_sources` file sets | the library doesn't exist, or a listed file already exists |
 | `delete` | removes the files the spec lists, and drops them from `CMakeLists.txt` | the library doesn't exist |
 

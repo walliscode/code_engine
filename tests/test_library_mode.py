@@ -99,15 +99,25 @@ def test_modes_that_need_a_library_refuse_a_missing_one_and_write_nothing(tmp_pa
     assert not (tmp_path / "src").exists()
 
 
-def test_create_refuses_a_library_directory_without_cmake_file_and_writes_nothing(tmp_path):
+def test_create_ignores_a_directory_without_a_cmake_file(tmp_path):
     (tmp_path / "src" / "sensors").mkdir(parents=True)
-    (tmp_path / "src" / "sensors" / "notes.txt").write_text("keep me\n")
-    before = library_bytes(tmp_path)
+    (tmp_path / "src" / "sensors" / "notes.txt").write_text("not a library\n")
 
     result = generate(tmp_path, BASE)
 
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "src" / "sensors" / "CMakeLists.txt").exists()
+
+
+def test_update_refuses_a_directory_without_a_cmake_file_and_writes_nothing(tmp_path):
+    (tmp_path / "src" / "sensors").mkdir(parents=True)
+    (tmp_path / "src" / "sensors" / "notes.txt").write_text("not a library\n")
+    before = library_bytes(tmp_path)
+
+    result = generate(tmp_path, with_mode("update"))
+
     assert result.returncode == 1
-    assert "already exists" in result.stderr
+    assert "does not exist" in result.stderr
     assert library_bytes(tmp_path) == before
 
 
