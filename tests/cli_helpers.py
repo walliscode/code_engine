@@ -6,9 +6,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 BASE_SPEC = FIXTURES / "cmake" / "spec.yaml"
 
 
-def generate(tmp_path: Path, spec: Path, answers: str = "y\n" * 10):
+def generate(tmp_path: Path, spec: Path, answers: str = "y\n" * 10, flags: tuple[str, ...] = ()):
     return subprocess.run(
-        [sys.executable, "-m", "code_engine", "generate", str(spec)],
+        [sys.executable, "-m", "code_engine", "generate", *flags, str(spec)],
         input=answers,
         capture_output=True,
         text=True,

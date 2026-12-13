@@ -1,0 +1,10 @@
+create    bravo.hpp
+create    bravo.cpp
+create    include/omega.hpp
+create    omega.cpp
+overwrite CMakeLists.txt
+Apply create bravo.hpp? [y/N] skipped   bravo.hpp
+Apply create bravo.cpp? [y/N] skipped   bravo.cpp
+Apply create include/omega.hpp? [y/N] skipped   include/omega.hpp
+Apply create omega.cpp? [y/N] skipped   omega.cpp
+Apply overwrite CMakeLists.txt? [y/N] skipped   CMakeLists.txt

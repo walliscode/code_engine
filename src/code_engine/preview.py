@@ -15,9 +15,13 @@ class Change:
     name: str
     action: str
     content: bytes
+    removed_bodies: tuple[tuple[str, str], ...] = ()
 
 
-def plan_changes(out: Path, outputs: dict[str, str]) -> list[Change]:
+def plan_changes(
+    out: Path, outputs: dict[str, str], removed_bodies: dict[str, list[tuple[str, str]]] | None = None
+) -> list[Change]:
+    removed_bodies = removed_bodies or {}
     changes = []
     for name, text in outputs.items():
         content = text.encode("utf-8")
@@ -28,7 +32,7 @@ def plan_changes(out: Path, outputs: dict[str, str]) -> list[Change]:
             action = "overwrite"
         else:
             action = "unchanged"
-        changes.append(Change(name, action, content))
+        changes.append(Change(name, action, content, tuple(removed_bodies.get(name, []))))
     return changes
 
 

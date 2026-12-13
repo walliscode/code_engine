@@ -29,28 +29,48 @@ def _report(messages: list[str]) -> int:
     return 1
 
 
-def _apply(changes: list[Change], library_dir: Path) -> int:
-    """Print the preview, then confirm and apply each change on its own."""
+def _apply(changes: list[Change], library_dir: Path, force: bool = False, signature_change: bool = False) -> int:
+    """Print the preview, then confirm and apply each change on its own.
+
+    The preview shows every body a run would delete before any prompt. `force` applies every change without
+    asking. `signature_change` applies, without asking, the header and source of each file whose bodies it deletes.
+    """
     for change in changes:
         print(f"{change.action:9} {change.name}")
     for change in changes:
+        for key, body in change.removed_bodies:
+            print(f"  body to delete: {key}")
+            for line in body.strip("\n").splitlines():
+                print(f"  {line}")
+    signature_names = {
+        name
+        for change in changes
+        if change.removed_bodies
+        for name in (change.name, f"{change.name[:-len('.cpp')]}.hpp", f"include/{change.name[:-len('.cpp')]}.hpp")
+    }
+    for change in changes:
         if change.action == "unchanged":
             continue
-        if confirm(change, sys.stdin, sys.stdout):
-            target = library_dir / change.name
-            if change.action == "delete":
-                target.unlink()
-            elif change.action == "rmdir":
-                if any(target.iterdir()):
-                    print(f"kept      {change.name}")
-                else:
-                    target.rmdir()
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(change.content)
+        approved = force or (signature_change and change.name in signature_names)
+        if approved or confirm(change, sys.stdin, sys.stdout):
+            _write(change, library_dir)
         else:
             print(f"skipped   {change.name}")
     return 0
+
+
+def _write(change: Change, library_dir: Path) -> None:
+    target = library_dir / change.name
+    if change.action == "delete":
+        target.unlink()
+    elif change.action == "rmdir":
+        if any(target.iterdir()):
+            print(f"kept      {change.name}")
+        else:
+            target.rmdir()
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(change.content)
 
 
 def main(argv: list[str]) -> int:
@@ -77,6 +97,12 @@ def main(argv: list[str]) -> int:
         epilog="Project defaults come from code_engine.yaml at the repo root; the spec's own settings override them.",
     )
     generate.add_argument("spec", type=Path, help="path to the spec file, e.g. docs/specs/feature.yaml")
+    generate.add_argument("--force", action="store_true", help="apply every change without prompting")
+    generate.add_argument(
+        "--signature-change",
+        action="store_true",
+        help="delete bodies whose signature changed, and write that file's header and source, without prompting",
+    )
     args = parser.parse_args(argv)
 
     root = find_repo_root(Path.cwd())
@@ -104,9 +130,9 @@ def main(argv: list[str]) -> int:
         changes, problems = plan_delete(spec, library_dir)
         if problems:
             return _report(problems)
-        return _apply(changes, library_dir)
+        return _apply(changes, library_dir, force=args.force)
     if spec.get("mode") == "delete-library":
-        return _apply(plan_delete_library(library_dir), library_dir)
+        return _apply(plan_delete_library(library_dir), library_dir, force=args.force)
 
     existing = {
         f"{file['name']}.cpp": read_bodies((library_dir / f"{file['name']}.cpp").read_bytes())
@@ -114,7 +140,7 @@ def main(argv: list[str]) -> int:
         if (library_dir / f"{file['name']}.cpp").exists()
     }
     try:
-        outputs, problems = render_feature(spec, config, existing)
+        outputs, problems, removed = render_feature(spec, config, existing)
     except SettingsError as error:
         print(f"code_engine: {error}", file=sys.stderr)
         return 1
@@ -125,5 +151,5 @@ def main(argv: list[str]) -> int:
         if problems:
             return _report(problems)
 
-    changes = plan_changes(library_dir, outputs)
-    return _apply(changes, library_dir)
+    changes = plan_changes(library_dir, outputs, removed)
+    return _apply(changes, library_dir, force=args.force, signature_change=args.signature_change)
